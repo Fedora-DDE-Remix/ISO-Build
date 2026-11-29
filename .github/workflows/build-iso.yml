@@ -243,6 +243,7 @@ jobs:
       iso-run-id: ${{ github.run_id }}
       iso-artifact-name: ${{ needs.compose.outputs.iso-artifact }}
       scenario: uefi-luks-btrfs-small
+      media-check: true
 
   installation:
     name: Test the remaining partition combinations

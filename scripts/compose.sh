@@ -35,8 +35,8 @@ grep -qx fedora-dde-remix-config <<< "$names" || die 'The ISO configuration RPM 
 
 # This Fedora metapackage supplies Anaconda's no-virt runtime and Lorax's
 # xorriso, squashfs, loop/filesystem and Kickstart dependencies.
-dnf -y install lorax-lmc-novirt pykickstart dnf5-plugins
-for command in livemedia-creator ksflatten ksvalidator xorriso unsquashfs lsinitrd python3 tail; do
+dnf -y install lorax-lmc-novirt pykickstart dnf5-plugins isomd5sum
+for command in livemedia-creator ksflatten ksvalidator xorriso unsquashfs lsinitrd checkisomd5 python3 tail; do
     command -v "$command" >/dev/null || die "Required command not found: $command"
 done
 losetup --find >/dev/null || die 'The container cannot allocate a loop device.'

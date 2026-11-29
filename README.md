@@ -4,7 +4,11 @@
 `Fedora-DDE-Remix/fedora-dde-installer`，在当前 Live 会话内完成安装、用户、
 密码、时区和键盘配置，由用户决定何时重启。
 
-**当前配方为 45.20261127.4 候选，正式 Release 尚未发布。**
+**当前配方为 45.20261127.5 候选，正式 Release 尚未发布。**
+本机 KVM 复测发现 `.4` 的默认 GRUB 介质自检缺少 initrd 中的 `checkisomd5`。
+`.5` 将 Fedora 的 `isomd5sum` 加入 Live 镜像，构建时校验 ISO 内嵌校验值和
+initrd 可执行文件，小盘加密门禁会从介质自检启动项引导并要求 `PASS`。
+
 旧版 `45.20261127` 的真实桌面插件 SIGSEGV 和存储测试见
 [原版验证报告](VALIDATION-45.20261127.md)。`45.20261127.1` 已构建 ISO，但其
 首个 VM 在输入登录密码前后失败，未进入安装阶段；实际证据与控制器定位缺陷见
@@ -13,10 +17,10 @@
 [第二候选报告](VALIDATION-45.20261127.2.md)。`.3` 加入已复现并修复的 schemas
 临时重建，已通过[真实 Go/RPM 严格检查与 ISO compose](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/45981240945/job/140445377978)，
 以及真实 Live 桌面和同 Live 账户配置，但加密安装收尾发现目标挂载泄漏到系统服务的
-mount namespace，详见[第三候选记录](VALIDATION-45.20261127.3.md)。当前 `.4` 使用
+mount namespace，详见[第三候选记录](VALIDATION-45.20261127.3.md)。`.4` 使用
 安装器 `0.3.0-0.3`，在整个安装会话开始时隔离挂载；现有和后启动服务隔离已通过
 [真实内核回归](https://github.com/Fedora-DDE-Remix/fedora-dde-installer/actions/runs/46001067422)。
-新 ISO compose 和下列九个后端驱动真实安装、无 ISO 硬盘启动及 DDM 图形登录
+`.4` 的 ISO compose 和下列九个后端驱动真实安装、无 ISO 硬盘启动及 DDM 图形登录
 场景现已全部通过，包括三个 LUKS2 场景的正常关闭映射和交互口令启动。原 run
 `46002723335` 仍保留总体 failure：其中八个 VM 通过，XFS 根、独立 home/swap
 一组在启动 VM 前的 host 回归夹具处失败。仅修正夹具观察方式后，该组使用同一
@@ -33,7 +37,7 @@ SHA-256 为 `94009516d1751403a77bb24252ff097f3a85943d87430f11b5b2dd0dc808274a`�
 系统配置为 `SELINUX=enforcing`。Live 启动参数显式包含 `selinux=1 enforcing=1`；
 安装器为目标系统生成正常磁盘引导参数，使用 Fedora 默认的 Enforcing 行为。
 镜像使用维护者发布的 DDM 和 DDE SELinux 策略包，构建时验证策略注册和文件标签。
-本候选已完成下面列出的实际 VM 安装检查；仅生成 ISO 不代表安装验证通过。
+下列实际 VM 安装检查记录对应各自的 ISO SHA-256。
 运行检查没有枚举编译策略中的全部 permissive 类型，因此不宣称每个域都逐一通过
 该项验证。Live 日志还保留了 `kmscon_t` 对 `tmpfs_t` 的 enforcing AVC，具体采集
 范围见验证报告；没有以关闭 SELinux 处理，也不声称全程零 AVC。
@@ -153,7 +157,7 @@ compose 成功后自动调用 **Test ISO installation**。测试下载同一份 
 SHA-256，使用 OVMF UEFI 或 SeaBIOS、独立 sparse qcow2、QEMU 的本地 UNIX 控制接口。
 运行前探测 KVM，报告实际使用的加速方式；测试不会传入宿主物理磁盘。
 
-1. 从 ISO 自带 GRUB 启动，只在该次启动中追加串口控制台参数。
+1. 从 ISO 自带 GRUB 启动，只在该次启动中追加串口控制台参数。小盘加密门禁选择介质自检启动项，验证自检输出 `PASS`。
 2. 正常登录 Live，检查 Enforcing 和真实 DDM 桌面会话。
 3. 调用 ISO 内安装器的完整后端流程，实际分区、复制、配置用户、部署引导并完成安装。
 4. 关机并移除 ISO，从同一个虚拟硬盘启动。

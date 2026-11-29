@@ -713,7 +713,7 @@ class Guest:
                 log(f"Could not preserve serial recovery evidence: {error}")
 
 
-def parse_grub(text):
+def parse_grub(text, *, media_check=False):
     search = next((line.strip() for line in text.splitlines() if re.match(r"^\s*search\s+", line)), None)
     entries = re.findall(r"(?ms)^\s*menuentry\b[^\n]*\{(.*?)^\s*\}", text)
     for entry in entries:
@@ -722,7 +722,7 @@ def parse_grub(text):
         if not kernel or not initrd:
             continue
         tokens = shlex.split(kernel[1])
-        if "rd.live.check" in tokens or "nomodeset" in tokens:
+        if "nomodeset" in tokens or ("rd.live.check" in tokens) != media_check:
             continue
         require("rd.live.image" in tokens and any(t.startswith("root=live:") for t in tokens), "The ISO has no normal Live entry.")
         require(not {"selinux=0", "enforcing=0"}.intersection(tokens), "The final ISO disables SELinux in its boot entry.")
@@ -730,7 +730,8 @@ def parse_grub(text):
                 "The ISO GRUB commands are not self-contained; refusing to invent substitute boot arguments.")
         return {"search": search, "kernel_original": kernel[1],
                 "kernel": kernel[1] + " console=tty0 console=ttyS0,115200n8", "initrd": initrd[1]}
-    raise Failure("No normal, non-media-check GRUB boot entry was found in the final ISO.")
+    entry_type = "media-check" if media_check else "normal Live"
+    raise Failure(f"No {entry_type} GRUB boot entry was found in the final ISO.")
 
 
 def firmware_paths(args):
@@ -990,6 +991,14 @@ class VM:
         self.screenshot("iso-grub-serial-boot")
         log("GRUB accepted the original ISO search/kernel/initrd commands; booting and waiting for serial login.")
         self.serial.send("boot\n")
+        if "rd.live.check" in shlex.split(grub["kernel_original"]):
+            _, result = self.serial.expect(
+                r"The media check is complete, the result is: (?:PASS|FAIL|NA|UNKNOWN)\.|Media check failed!",
+                self.report.remaining(timeout))
+            (self.output / "media-check.txt").write_text(result + "\n")
+            require(result.endswith("PASS."), f"The ISO's Live media check did not pass: {result}")
+            self.report.data["evidence"]["live_media_check"] = result
+            self.report.save()
 
     def unlock_root(self, installation, timeout):
         record = installation.get("encrypted_root")
@@ -1332,6 +1341,7 @@ def main():
     parser.add_argument("--timeout", type=int, default=5400, help="Overall deadline in seconds (plus bounded failure diagnostics).")
     parser.add_argument("--boot-timeout", type=int, default=900)
     parser.add_argument("--desktop-timeout", type=int, default=420)
+    parser.add_argument("--media-check", action="store_true", help="Boot the ISO's media-check entry and require checkisomd5 to report PASS.")
     parser.add_argument("--continue-after-desktop-failure", action="store_true",
                         help="Diagnose independent installation/reboot checks after a failed desktop stage; the overall result still fails.")
     parser.add_argument("--memory", type=int, help="Guest RAM in MiB; defaults to at most 8192, keeping host headroom.")
@@ -1415,7 +1425,7 @@ def main():
             result = command(["xorriso", "-osirrox", "on", "-indev", str(args.iso),
                               "-extract", "/EFI/BOOT/grub.cfg" if uefi else "/boot/grub2/grub.cfg", str(output / "iso-grub.cfg")])
             (output / "extract-grub.log").write_text(result.stdout + result.stderr)
-            grub = parse_grub((output / "iso-grub.cfg").read_text())
+            grub = parse_grub((output / "iso-grub.cfg").read_text(), media_check=args.media_check)
             report.data["boot_commands"] = grub
 
         with report.stage("boot-final-iso-and-login-serial"):

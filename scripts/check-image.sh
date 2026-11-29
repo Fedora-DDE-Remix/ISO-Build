@@ -18,6 +18,10 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 temporary=$(mktemp -d /work/check-image.XXXXXXXX)
 trap 'rm -rf -- "$temporary"' EXIT
 
+if ! checkisomd5 "$iso" > "$report_dir/iso-media-check.txt" 2>&1; then
+    cat "$report_dir/iso-media-check.txt" >&2
+    die 'The embedded ISO media checksum failed verification.'
+fi
 xorriso -indev "$iso" -report_el_torito plain -report_system_area plain \
     > "$report_dir/iso-boot-report.txt" 2>&1
 grep -Eq 'El Torito boot img.*BIOS' "$report_dir/iso-boot-report.txt" || die 'No BIOS El Torito image.'
@@ -41,6 +45,7 @@ for filename in sys.argv[1:]:
     entries = [line.split() for line in Path(filename).read_text().splitlines()
                if re.match(r'^\s*linux(?:efi|16)?\s+', line)]
     assert entries, f'No Linux boot entries in {filename}'
+    assert any('rd.live.check' in entry for entry in entries), f'Missing Live media-check entry in {filename}'
     for entry in entries:
         assert 'selinux=1' in entry and 'enforcing=1' in entry, f'Missing explicit SELinux Enforcing arguments in {filename}'
         assert not any(arg.startswith(('selinux=', 'enforcing=')) and arg not in ('selinux=1', 'enforcing=1')
@@ -51,6 +56,9 @@ PY
 [[ -s $temporary/BOOTX64.EFI ]] || die 'UEFI fallback loader is empty.'
 lsinitrd -m "$temporary/initrd.img" > "$report_dir/initrd-modules.txt"
 grep -Eq '^[[:space:]]*dmsquash-live[[:space:]]*$' "$report_dir/initrd-modules.txt" || die 'The initrd lacks dmsquash-live.'
+# Dracut can include the media-check unit even when its optional helper is missing.
+lsinitrd "$temporary/initrd.img" > "$report_dir/initrd-files.txt"
+grep -Eq '^-..x.*[[:blank:]](\./)?usr/bin/checkisomd5$' "$report_dir/initrd-files.txt" || die 'The Live initrd lacks executable /usr/bin/checkisomd5.'
 
 unsquashfs -s "$temporary/payload.img" > "$report_dir/payload-superblock.txt"
 unsquashfs -l "$temporary/payload.img" > "$report_dir/payload-files.txt"
@@ -177,7 +185,7 @@ for relative in ('usr/bin/systemd-cryptsetup',
 names = {line.split('\t')[0] for line in included.decode().splitlines()}
 required = {'dde-desktop-comps', 'ddm', 'dde-session', 'dde-shell', 'treeland',
             'fedora-dde-installer', 'fedora-dde-remix-config', 'kernel-core',
-            'dracut-live', 'dracut-config-rescue', 'grub2-pc-modules', 'grub2-efi-x64-cdboot',
+            'dracut-live', 'dracut-config-rescue', 'isomd5sum', 'grub2-pc-modules', 'grub2-efi-x64-cdboot',
             'ddm-selinux', 'dde-daemon-selinux', 'dde-api-selinux', 'deepin-system-monitor-selinux',
             'selinux-policy-targeted', 'policycoreutils', 'libselinux-utils',
             'cryptsetup', 'systemd-udev', 'deepin-desktop-schemas', 'desktop-backgrounds-basic',
@@ -213,6 +221,7 @@ PY
 printf '%s\n' \
     'BIOS and UEFI hybrid ISO entries: present' \
     'All ISO Linux boot entries: rd.live.image, selinux=1 and enforcing=1' \
+    'Live media check: embedded checksum verified, BIOS/UEFI entries and initrd executable present' \
     'Payload: direct read-only SquashFS with dmsquash-live initrd' \
     'Actual payload SELinux xattrs: core system/DDM types and image-policy mountpoint contexts verified' \
     'DDM tty1 kmscon conflict: present and owned by the provenance-matched image configuration RPM' \

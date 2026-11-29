@@ -16,6 +16,10 @@ on:
         required: false
         default: all
         type: string
+      media-check:
+        description: Require the original ISO media-check entry and a successful checkisomd5 result
+        default: false
+        type: boolean
       continue-after-desktop-failure:
         description: Collect disk diagnostics after a desktop failure; overall result still fails
         required: false
@@ -272,15 +276,19 @@ jobs:
         shell: bash
         env:
           TEST_SCENARIO: ${{ matrix.scenario }}
+          REQUIRE_MEDIA_CHECK: ${{ inputs.media-check }}
           CONTINUE_AFTER_DESKTOP_FAILURE: ${{ inputs.continue-after-desktop-failure }}
         run: |
           set -euo pipefail
           shopt -s nullglob
           images=(artifacts/iso/*.iso)
           (( ${#images[@]} == 1 ))
-          diagnostic_options=()
+          vm_options=()
+          if [[ "$REQUIRE_MEDIA_CHECK" == true ]]; then
+            vm_options+=(--media-check)
+          fi
           if [[ "$CONTINUE_AFTER_DESKTOP_FAILURE" == true ]]; then
-            diagnostic_options+=(--continue-after-desktop-failure)
+            vm_options+=(--continue-after-desktop-failure)
           fi
           runner_uid='${{ steps.kvm_access.outputs.uid }}'
           runner_gid='${{ steps.kvm_access.outputs.gid }}'
@@ -295,7 +303,7 @@ jobs:
             --work-dir "$RUNNER_TEMP/fedora-dde-install-vm" \
             --output-dir artifacts/vm/test --timeout 5400 \
             --scenario "$TEST_SCENARIO" \
-            "${diagnostic_options[@]}" \
+            "${vm_options[@]}" \
             <<'PY' 2>&1 | tee artifacts/vm/controller.log
           import json, os, stat, sys
           from pathlib import Path

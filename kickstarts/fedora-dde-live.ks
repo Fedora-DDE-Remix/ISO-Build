@@ -34,6 +34,7 @@ dracut-live
 dracut-network
 dracut-config-generic
 dracut-config-rescue
+isomd5sum
 cryptsetup
 grub2-pc
 grub2-pc-modules
