@@ -1291,6 +1291,22 @@ class VM:
         (self.output / "shutdown.json").write_text(json.dumps({"qemu_exit_status": 0, "event": shutdown,
             "serial_marker_note": redact(framing_error) if framing_error else None}, indent=2) + "\n")
 
+    def save_diagnostics(self, name="diagnostics", *, budget=True):
+        timeout = self.report.remaining(180) if budget else 180
+        deadline = time.monotonic() + timeout
+        try:
+            data = self.guest.check("diagnostics", timeout=timeout, name=name, budget=budget)
+        except json.JSONDecodeError:
+            # Kernel console messages can split the guest's long JSON line.
+            corrupted = self.output / f"{name}-{self.guest.counter}.invalid.log"
+            (self.output / f"{name}.log").replace(corrupted)
+            remaining = deadline - time.monotonic()
+            require(remaining > 0, f"The diagnostics deadline expired. See {corrupted.name}.")
+            log(f"Malformed diagnostic JSON in {corrupted.name}; retrying the read-only query once.")
+            data = self.guest.check("diagnostics", timeout=remaining, name=name, budget=budget)
+        (self.output / f"{name}.json").write_text(redact(json.dumps(data, indent=2)) + "\n")
+        return data
+
     def diagnostics(self, name="diagnostics"):
         if self.process is None or self.process.poll() is not None:
             return
@@ -1299,8 +1315,7 @@ class VM:
                         deadline=time.monotonic() + 60)
         if self.guest and self.guest.recover():
             try:
-                data = self.guest.check("diagnostics", timeout=180, name=name, budget=False)
-                (self.output / f"{name}.json").write_text(redact(json.dumps(data, indent=2)) + "\n")
+                data = self.save_diagnostics(name, budget=False)
                 for key, value in data.items():
                     if re.fullmatch(r"dde_shell_(?:liveuser|vmtest)_coreinfo", key) and isinstance(value, dict):
                         (self.output / f"{name}-{key}.txt").write_text(redact(value.get("stdout", ""))
@@ -1474,8 +1489,7 @@ def main():
                     "Finalized installation state belongs to a different mount namespace.")
             report.data["evidence"]["installation"] = installed
             vm.screenshot("installation-finished-live")
-            diagnostics = vm.guest.check("diagnostics", timeout=180)
-            (vm.output / "diagnostics.json").write_text(redact(json.dumps(diagnostics, indent=2)) + "\n")
+            vm.save_diagnostics()
             vm.poweroff()
             vm.close()
             vm = None
@@ -1514,8 +1528,7 @@ def main():
                 raise
 
         with report.stage("collect-evidence-and-shut-down-installed-system"):
-            diagnostics = vm.guest.check("diagnostics", timeout=180)
-            (vm.output / "diagnostics.json").write_text(redact(json.dumps(diagnostics, indent=2)) + "\n")
+            vm.save_diagnostics()
             vm.screenshot("installed-system-final-state")
             vm.poweroff()
             vm.close()

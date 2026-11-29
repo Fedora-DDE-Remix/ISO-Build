@@ -53,6 +53,29 @@ class ControllerRegression(unittest.TestCase):
         return {"probe_complete": False, "ready": False, "crash_check_complete": False,
                 "dde_shell_crashes": None, "probe_errors": [{"stage": "sessions", "kind": "timeout"}]}
 
+    def test_diagnostics_retry_once_preserves_the_interrupted_serial_result(self):
+        interrupted = 'VMTEST_RESULT={"stdout":"first [   50.147031] sched: DL replenish lagged too much\nrest"}\n'
+        complete = 'VMTEST_RESULT={"stdout":"first rest"}\n'
+        vm = self.vm(None)
+        vm.guest = self.guest()
+        for second_result in (complete, interrupted):
+            responses = iter((interrupted, second_result))
+
+            def run(command, name, timeout, **kwargs):
+                result = next(responses)
+                (self.output / f"{name}.log").write_text(result)
+                return 0, result
+
+            with self.subTest(second_result=second_result), mock.patch.object(vm.guest, "run", side_effect=run) as send:
+                if second_result == complete:
+                    self.assertEqual(vm.save_diagnostics(), {"stdout": "first rest"})
+                    self.assertEqual(json.loads((self.output / "diagnostics.json").read_text()), {"stdout": "first rest"})
+                else:
+                    with self.assertRaises(json.JSONDecodeError):
+                        vm.save_diagnostics()
+                self.assertEqual(send.call_count, 2)
+                self.assertEqual((self.output / "diagnostics-0.invalid.log").read_text(), interrupted)
+
     def assert_process_exited(self, process, timeout=3):
         # timeout can die before every SIGKILL recipient has finished exiting.
         # Match the identity recorded before the timeout, not a reused PID.
