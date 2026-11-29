@@ -1,0 +1,146 @@
+[
+  {
+    "scenario": "bios-ext4",
+    "test_run_id": 46259231198,
+    "test_commit": "eeefff3bb93a01f8f630ad60955a1488d6fdb0b4",
+    "artifact_id": 15309449678,
+    "evidence_zip_sha256": "33f89852e71f8af901b19b1764831dfaf0333aabb8d1c19fc7cdaec13bdcbba6",
+    "report_sha256": "d64042101ac35ff7bb5eefad7682e734959bb813c839af322ac50eb35a06d51c",
+    "iso_sha256": "b7c161a3d393fdf0e529603612e8c78f5cb7cf0c79c1baf52d80211f30c913c2",
+    "accelerator": "kvm",
+    "seconds": 549.5,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": {
+      "exit_status": 0,
+      "output": "Booted Live medium: /dev/sr0\nPress [Esc] to abort check.\n\nThe media check is complete, the result is: PASS.\n\nIt is OK to use this media."
+    }
+  },
+  {
+    "scenario": "bios-luks-ext4",
+    "test_run_id": 46259231198,
+    "test_commit": "eeefff3bb93a01f8f630ad60955a1488d6fdb0b4",
+    "artifact_id": 15310431466,
+    "evidence_zip_sha256": "e863084c84d7297641a39f2625fa82919bf7ba7f0b9a051a08c402edd150eaaa",
+    "report_sha256": "89e42b92e45452973bd960bfe2ee9f13d4a685eb4c7915089581c5655be3bc89",
+    "iso_sha256": "b7c161a3d393fdf0e529603612e8c78f5cb7cf0c79c1baf52d80211f30c913c2",
+    "accelerator": "kvm",
+    "seconds": 656.15,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": {
+      "exit_status": 0,
+      "output": "Booted Live medium: /dev/sr0\nPress [Esc] to abort check.\n\nThe media check is complete, the result is: PASS.\n\nIt is OK to use this media."
+    }
+  },
+  {
+    "scenario": "bios-mbr-ext4",
+    "test_run_id": 46259231198,
+    "test_commit": "eeefff3bb93a01f8f630ad60955a1488d6fdb0b4",
+    "artifact_id": 15310050812,
+    "evidence_zip_sha256": "af6dc8cd39e2263f786262eb2c5ba0154d85ab9de8896805f151fd84f6088586",
+    "report_sha256": "23c4e86cfadefadb7bf75ff335f0aeaeddf8178c67e6c6e9c451c41f532ee8f2",
+    "iso_sha256": "b7c161a3d393fdf0e529603612e8c78f5cb7cf0c79c1baf52d80211f30c913c2",
+    "accelerator": "kvm",
+    "seconds": 558.84,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": {
+      "exit_status": 0,
+      "output": "Booted Live medium: /dev/sr0\nPress [Esc] to abort check.\n\nThe media check is complete, the result is: PASS.\n\nIt is OK to use this media."
+    }
+  },
+  {
+    "scenario": "uefi-btrfs",
+    "test_run_id": 46259231198,
+    "test_commit": "eeefff3bb93a01f8f630ad60955a1488d6fdb0b4",
+    "artifact_id": 15308874023,
+    "evidence_zip_sha256": "65f1fc820408678d5a7233cd17ccba3f84fb0415b469e98f8da648665f172d89",
+    "report_sha256": "99f96f599ddd67284838961ad03a7b6c8a796a41c27344ee8ceb33381ecf621e",
+    "iso_sha256": "b7c161a3d393fdf0e529603612e8c78f5cb7cf0c79c1baf52d80211f30c913c2",
+    "accelerator": "kvm",
+    "seconds": 533.9,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": {
+      "exit_status": 0,
+      "output": "Booted Live medium: /dev/sr0\nPress [Esc] to abort check.\n\nThe media check is complete, the result is: PASS.\n\nIt is OK to use this media."
+    }
+  },
+  {
+    "scenario": "uefi-luks-btrfs-small",
+    "test_run_id": 46259231198,
+    "test_commit": "eeefff3bb93a01f8f630ad60955a1488d6fdb0b4",
+    "artifact_id": 15309254953,
+    "evidence_zip_sha256": "113586e5fe1d51f40962f10238307b00c6bda86c9cc2ea61e1fcb2292cb84648",
+    "report_sha256": "7304c042377d03144d433e21e1ad023dcb3aa6cc9206ee9d76fcac6a8b40e726",
+    "iso_sha256": "b7c161a3d393fdf0e529603612e8c78f5cb7cf0c79c1baf52d80211f30c913c2",
+    "accelerator": "kvm",
+    "seconds": 600.1,
+    "virtual_disk_bytes": 16000000000,
+    "live_media_check": {
+      "exit_status": 0,
+      "output": "Booted Live medium: /dev/sr0\nPress [Esc] to abort check.\n\nThe media check is complete, the result is: PASS.\n\nIt is OK to use this media."
+    }
+  },
+  {
+    "scenario": "uefi-luks-xfs",
+    "test_run_id": 46259231198,
+    "test_commit": "eeefff3bb93a01f8f630ad60955a1488d6fdb0b4",
+    "artifact_id": 15309783822,
+    "evidence_zip_sha256": "c5496afc9dded353a12b0925d24a603fa6538a1e406a00290d2b3d8ba3f6b52c",
+    "report_sha256": "96b66079f25c3168ccda52c3ba28151355d2bfaec45355c0c4b40a117a4aadda",
+    "iso_sha256": "b7c161a3d393fdf0e529603612e8c78f5cb7cf0c79c1baf52d80211f30c913c2",
+    "accelerator": "kvm",
+    "seconds": 627.17,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": {
+      "exit_status": 0,
+      "output": "Booted Live medium: /dev/sr0\nPress [Esc] to abort check.\n\nThe media check is complete, the result is: PASS.\n\nIt is OK to use this media."
+    }
+  },
+  {
+    "scenario": "uefi-preserve",
+    "test_run_id": 46259231198,
+    "test_commit": "eeefff3bb93a01f8f630ad60955a1488d6fdb0b4",
+    "artifact_id": 15309971115,
+    "evidence_zip_sha256": "b97701dcb811864287b0c09b71d109dd1f22ee65ad117f0c7c43258c832fbefb",
+    "report_sha256": "d89709d7f555d679723f15b7e019ec5e7ede2270670cd6075e45ba00435beec2",
+    "iso_sha256": "b7c161a3d393fdf0e529603612e8c78f5cb7cf0c79c1baf52d80211f30c913c2",
+    "accelerator": "kvm",
+    "seconds": 677.55,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": {
+      "exit_status": 0,
+      "output": "Booted Live medium: /dev/sr0\nPress [Esc] to abort check.\n\nThe media check is complete, the result is: PASS.\n\nIt is OK to use this media."
+    }
+  },
+  {
+    "scenario": "uefi-small",
+    "test_run_id": 46259231198,
+    "test_commit": "eeefff3bb93a01f8f630ad60955a1488d6fdb0b4",
+    "artifact_id": 15310055668,
+    "evidence_zip_sha256": "c2819cd4bca276ec9616e9c72ecaa184cbf65e23071491c940d25e089ef48def",
+    "report_sha256": "1c2a67accac9f9f1e3df309e643435a04b9ec6bf3f89fc84f939061a860367d2",
+    "iso_sha256": "b7c161a3d393fdf0e529603612e8c78f5cb7cf0c79c1baf52d80211f30c913c2",
+    "accelerator": "kvm",
+    "seconds": 519.24,
+    "virtual_disk_bytes": 16000000000,
+    "live_media_check": {
+      "exit_status": 0,
+      "output": "Booted Live medium: /dev/sr0\nPress [Esc] to abort check.\n\nThe media check is complete, the result is: PASS.\n\nIt is OK to use this media."
+    }
+  },
+  {
+    "scenario": "uefi-xfs-home-swap",
+    "test_run_id": 46259231198,
+    "test_commit": "eeefff3bb93a01f8f630ad60955a1488d6fdb0b4",
+    "artifact_id": 15310095505,
+    "evidence_zip_sha256": "1227793802a9b0822e2ec47ef7a227853ad2d17b16258de7da52eeb31a77009a",
+    "report_sha256": "8facf41acdf87d62a569ef05e45e18400ea695c2987f14c831c52577ae4743c1",
+    "iso_sha256": "b7c161a3d393fdf0e529603612e8c78f5cb7cf0c79c1baf52d80211f30c913c2",
+    "accelerator": "kvm",
+    "seconds": 510.95,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": {
+      "exit_status": 0,
+      "output": "Booted Live medium: /dev/sr0\nPress [Esc] to abort check.\n\nThe media check is complete, the result is: PASS.\n\nIt is OK to use this media."
+    }
+  }
+]

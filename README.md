@@ -5,9 +5,14 @@
 密码、时区和键盘配置，由用户决定何时重启。
 
 **当前配方为 45.20261127.5 候选，正式 Release 尚未发布。**
+`.5` 已完成同一镜像的九组实际安装测试和本机 16 GB LUKS2 图形向导验收。
+[下载已验收 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46255752296/artifacts/15308448589)。
+[查看 `.5` 的验证报告](VALIDATION-45.20261127.5.md)。
+
 本机 KVM 复测发现 `.4` 的默认 GRUB 介质自检缺少 initrd 中的 `checkisomd5`。
 `.5` 将 Fedora 的 `isomd5sum` 加入 Live 镜像，构建时校验 ISO 内嵌校验值和
-initrd 可执行文件，小盘加密门禁会从介质自检启动项引导并要求 `PASS`。
+initrd 可执行文件，小盘加密门禁会从原始介质自检项引导，并要求对挂载介质的
+`checkisomd5` 返回码为 0。
 新配方固定安装器 `0.3.0-0.4` 的源码，排除 zram 安装目标，让实际单盘进入支持
 LUKS2 的全盘安装页。
 
