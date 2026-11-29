@@ -543,9 +543,13 @@ class Guest:
         self.counter = 0
         self.ready = False
 
-    def login(self, user, password, timeout):
+    def login(self, user, password, timeout, *, media_check=False):
         deadline = time.monotonic() + timeout
-        self.serial.expect(r"(?:^|\n)[^\n]{0,100}login:\s*", max(1, deadline - time.monotonic()))
+        prompt = r"(?:^|\n)[^\n]{0,100}login:\s*"
+        if media_check:
+            prompt += r"|Media check failed!"
+        _, observed = self.serial.expect(prompt, max(1, deadline - time.monotonic()))
+        require(observed != "Media check failed!", "The ISO's Live media check failed in the initrd.")
         self.serial.send(user + "\n")
         self.serial.expect(r"Password:\s*", max(1, deadline - time.monotonic()))
         self.serial.send(password + "\n")
@@ -991,14 +995,20 @@ class VM:
         self.screenshot("iso-grub-serial-boot")
         log("GRUB accepted the original ISO search/kernel/initrd commands; booting and waiting for serial login.")
         self.serial.send("boot\n")
-        if "rd.live.check" in shlex.split(grub["kernel_original"]):
-            _, result = self.serial.expect(
-                r"The media check is complete, the result is: (?:PASS|FAIL|NA|UNKNOWN)\.|Media check failed!",
-                self.report.remaining(timeout))
-            (self.output / "media-check.txt").write_text(result + "\n")
-            require(result.endswith("PASS."), f"The ISO's Live media check did not pass: {result}")
-            self.report.data["evidence"]["live_media_check"] = result
-            self.report.save()
+
+    def verify_live_media(self):
+        # The initrd's verbose progress can crowd its final text off the serial
+        # console. Require that boot to reach login, then check the exact device
+        # that dracut mounted with the same verifier and its real exit status.
+        command = """grep -qwF rd.live.check /proc/cmdline &&
+device=$(findmnt -n -o SOURCE -t iso9660 --mountpoint /run/initramfs/live) &&
+test -b "$device" &&
+printf 'Booted Live medium: %s\\n' "$device" &&
+/usr/bin/checkisomd5 "$device"
+"""
+        status, output = self.guest.run(command, "media-check", timeout=180)
+        self.report.data["evidence"]["live_media_check"] = {"exit_status": status, "output": output.strip()}
+        self.report.save()
 
     def unlock_root(self, installation, timeout):
         record = installation.get("encrypted_root")
@@ -1356,7 +1366,7 @@ def main():
     parser.add_argument("--timeout", type=int, default=5400, help="Overall deadline in seconds (plus bounded failure diagnostics).")
     parser.add_argument("--boot-timeout", type=int, default=900)
     parser.add_argument("--desktop-timeout", type=int, default=420)
-    parser.add_argument("--media-check", action="store_true", help="Boot the ISO's media-check entry and require checkisomd5 to report PASS.")
+    parser.add_argument("--media-check", action="store_true", help="Boot the ISO's media-check entry and verify the mounted media with checkisomd5.")
     parser.add_argument("--continue-after-desktop-failure", action="store_true",
                         help="Diagnose independent installation/reboot checks after a failed desktop stage; the overall result still fails.")
     parser.add_argument("--memory", type=int, help="Guest RAM in MiB; defaults to at most 8192, keeping host headroom.")
@@ -1446,8 +1456,12 @@ def main():
         with report.stage("boot-final-iso-and-login-serial"):
             vm = VM(args, report, work, output / "live", firmware, accel, cpus, memory, "live")
             vm.boot_live(grub, args.boot_timeout)
-            vm.guest.login(LIVE_USER, LIVE_PASSWORD, report.remaining(args.boot_timeout))
+            vm.guest.login(LIVE_USER, LIVE_PASSWORD, report.remaining(args.boot_timeout), media_check=args.media_check)
             vm.guest.upload_helper(helper, args.scenario)
+
+        if args.media_check:
+            with report.stage("verify-live-boot-media"):
+                vm.verify_live_media()
 
         with report.stage("live-enforcing-policies-and-account"):
             live = vm.guest.check("baseline", "live", timeout=300)

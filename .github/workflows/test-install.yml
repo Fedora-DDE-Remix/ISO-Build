@@ -51,6 +51,10 @@ on:
           - uefi-luks-btrfs-small
           - bios-luks-ext4
           - uefi-luks-xfs
+      media-check:
+        description: Boot through the ISO media-check entry and verify the mounted media
+        default: false
+        type: boolean
       continue-after-desktop-failure:
         description: Collect disk diagnostics after a desktop failure (still fails overall)
         required: false
