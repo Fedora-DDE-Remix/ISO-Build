@@ -45,7 +45,7 @@ Enforcing，根与 home 挂载在 LUKS2 内部的 Btrfs。三个本机虚拟机�
 
 九组使用同一份 ISO 和 KVM，各配 4 vCPU、8 GiB 内存。每组在 Live 检查
 `ddm-autologin` 创建的 Wayland 会话与实际欢迎页画面。安装后拔掉 ISO，
-硬盘启动通过 `ddm` 完成一次真实密码登录，检查临时 Live 用户与启用配置已清除，
+硬盘启动通过 `ddm` 完成一次真实密码登录，确认临时账户和自动登录配置只在 Live 生效，
 Live 和硬盘系统均为 SELinux Enforcing。
 
 | 分区与引导场景 | 结果 |
