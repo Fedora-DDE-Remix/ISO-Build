@@ -5,6 +5,9 @@
 密码、时区和键盘配置，由用户决定何时重启。
 
 **当前配方为 45.20261201，启动 Live 后自动显示安装欢迎页。**
+[下载 45.20261201 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46481703464/artifacts/15409388816) ·
+[查看验证记录](VALIDATION-45.20261201.md)。
+
 上一版 45.20261130 使用维护者正式 COPR 仓库更新的 DDE 软件组。
 [下载 45.20261130 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46417603665/artifacts/15378154723) ·
 [查看验证记录](VALIDATION-45.20261130.md)。
