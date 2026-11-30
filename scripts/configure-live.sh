@@ -39,7 +39,8 @@ data = json.loads(p.read_text())
 expected = {'iso_repository': 'Fedora-DDE-Remix/ISO-Build',
             'installer_repository': 'Fedora-DDE-Remix/fedora-dde-installer',
             'fedora_release': '45', 'architecture': 'x86_64', 'selinux': 'enforcing',
-            'copr': 'mozixun/Fedora-DDE-Remix', 'desktop_group': 'dde-desktop', 'live_login': 'manual'}
+            'copr': 'mozixun/Fedora-DDE-Remix', 'desktop_group': 'dde-desktop',
+            'desktop_source': 'copr', 'live_login': 'manual'}
 assert isinstance(data, dict) and all(data.get(k) == v for k, v in expected.items()), 'Unexpected build provenance'
 assert all(re.fullmatch(r'[0-9a-f]{40}', data.get(k, '')) for k in ('iso_commit', 'installer_commit')), 'Invalid source commit'
 comps = data.get('comps', {})
@@ -48,10 +49,6 @@ installed_comps = subprocess.check_output(
     text=True)
 assert comps.get('nevra') == installed_comps, 'Comps input differs from the installed RPM'
 assert re.fullmatch(r'[0-9a-f]{64}', comps.get('sha256', '')), 'Missing comps RPM digest'
-hotfix = data['dfm_hotfix']
-for package in hotfix['runtime_rpms']:
-    actual = subprocess.check_output(['rpm', '-q', '--qf', '%{EPOCHNUM}\t%{VERSION}\t%{RELEASE}\t%{ARCH}\t%{SOURCERPM}', package['name']], text=True).split('\t')
-    assert actual == [str(package['epoch']), package['version'], package['release'], package['arch'], package['source_rpm']], 'The installed DFM hotfix differs from its verified build: ' + package['name']
 PY
     [[ -s /etc/pam.d/ddm ]] || die 'The maintained Fedora DDM PAM stack is missing.'
     [[ -x /usr/libexec/fedora-dde-live ]] || die 'The packaged Live helper is missing.'

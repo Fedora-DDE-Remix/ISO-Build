@@ -4,9 +4,12 @@
 `Fedora-DDE-Remix/fedora-dde-installer`，在当前 Live 会话内完成安装、用户、
 密码、时区和键盘配置，由用户决定何时重启。
 
-**当前配方为 45.20261127.5 候选，正式 Release 尚未发布。**
+**当前配方为 45.20261130，使用维护者正式 COPR 仓库更新的 DDE 软件组。**
+[下载 45.20261130 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46417603665/artifacts/15378154723) ·
+[查看验证记录](VALIDATION-45.20261130.md)。
+
 `.5` 已完成同一镜像的九组实际安装测试和本机 16 GB LUKS2 图形向导验收。
-[下载已验收 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46255752296/artifacts/15308448589)。
+[下载上一版 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46255752296/artifacts/15308448589)。
 [查看 `.5` 的验证报告](VALIDATION-45.20261127.5.md)。
 
 本机 KVM 复测发现 `.4` 的默认 GRUB 介质自检缺少 initrd 中的 `checkisomd5`。
@@ -70,19 +73,18 @@ sudo dnf group install dde-desktop
 DNF 5 的 `group install` 对应桌面组安装操作。comps RPM 先安装本地组元数据，
 下一次 DNF 运行才能解析 `dde-desktop` 组。配方保留这个顺序，不维护第二份桌面包清单。
 预检从正式 COPR 仓库刷新并安装 `dde-desktop-comps`，要求版本不低于
-`6.2.1-5.fc45`。下载后校验固定项目公钥、RPM 签名和版本，记录实际 SHA-256；
+`6.2.1-7.fc45`。下载后校验固定项目公钥、RPM 签名和版本，记录实际 SHA-256；
 镜像内先安装同一份已验证的 comps RPM，再单独安装桌面组。正式仓库缺包或
 校验失败会阻止构建，不再回退到旧版 comps 或 `-devel` 分发。
 
 产物的 `comps-input.json` 和 `build-info.json` 记录实际选择的来源、版本及校验值。
 安装后直接读取该 RPM 的 comps 元数据，逐一检查 `dde-desktop` 的 mandatory 包已安装；
 DNF 即使跳过缺失的组包并返回成功，也不能绕过这项检查。
-本工作流不写入 COPR。经后续追加的 SPEC 修复要求，维护仓库的已确认问题另通过
-[独立修复 PR](https://github.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/pull/1)
-提交，保留主分支供维护者审阅合并，COPR 构建由维护者自测。
-其中 18 份 SPEC 的新增维护者 EVR 尚未完成 COPR 构建验收；本候选临时包的成功
-验证不代表这些新版本已全部构建通过。
-本次独立 DFM 临时包重建的原因、固定输入和验收边界见
+维护者的新版 `dde-desktop` 组包含 Discover、Discover 的 Flatpak 和 PackageKit
+插件以及 `xdg-desktop-portal-dde`。这些软件随组安装保留。文件管理器、schemas
+和桌面基础包使用正式 COPR RPM。Live 和硬盘启动的验证记录会包含核心桌面 RPM
+的版本与 DNF 来源。
+早期独立 DFM 临时包重建的原因、固定输入和验收范围见
 [桌面插件故障与临时补丁报告](DDE-HOTFIX-20261127.md)。
 
 ### 安装后默认保留 COPR
@@ -116,17 +118,14 @@ GSettings 的默认路径以及 DSysInfo 的 `distribution.info`；镜像检查�
 RPM 所有者及编译后的 GSettings 默认值，VM 在真实登录后继续核对用户的有效 DConfig。
 新默认值不重置已有用户的自选壁纸。
 
-系统通用图形资源由 `generic-logos` 提供。维护者的 `deepin-desktop-base` 当前硬性
-依赖主 Fedora 标识包，因此本仓库仅对固定 `2026.10.28-1` SPEC 的依赖和 Release
-做临时调整：依赖改为 `system-logos`，版本为 `2026.10.28-1.1.remix1.fc45`。
-源码和其余打包行为保持一致；配方先安装这个 noarch 包，再定向替换系统图形资源，
-验证没有移除其他桌面包。来源、原 SPEC、临时 SPEC、源码归档及 SRPM 随构建证据保留，
-详见[临时依赖调整](packaging/hotfix/deepin-desktop-base/README.md)。
+系统通用图形资源由 `generic-logos` 提供。正式 `deepin-desktop-base` 自
+`2026.10.28-2.fc45` 起依赖虚拟包 `system-logos`，配方可在保留组内软件的情况下
+定向替换系统图形资源。[早期临时依赖调整](packaging/hotfix/deepin-desktop-base/README.md)。
 
 45.20261127.3 还临时重建 `deepin-desktop-schemas-6.0.13-1.1.remix1.fc45`：修复
 mediakey `away` 键的重复元素，在真实 RPM `%check` 中严格编译全部 schema 和 Go
-生成的 override，并将该包自己的背景默认值也改为现存 JPEG。维护者后续的
-`6.0.13-2.fc45` 可以正常替代这个临时版本。镜像和 VM 会读取实际编译缓存，确认
+生成的 override，并将该包自己的背景默认值也改为现存 JPEG。当前使用维护者的
+`6.0.13-2.fc45`。镜像和 VM 会读取实际编译缓存，确认
 该快捷键 schema 存在并保留原默认值；详见[schemas 临时修复](packaging/hotfix/deepin-desktop-schemas/README.md)。
 
 ## Live 登录与 PAM

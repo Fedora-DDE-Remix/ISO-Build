@@ -230,6 +230,53 @@ def policy_check():
     return {"mode": "Enforcing", "modules": sorted(POLICIES), "labels": labels, "ddm": ddm}
 
 
+def desktop_package_origins(copr_repository):
+    copr_packages = {
+        "ddm", "dde-shell", "dde-services", "treeland",
+        "dde-file-manager-desktop", "deepin-desktop-base", "deepin-desktop-schemas",
+        "xdg-desktop-portal-dde",
+    }
+    names = copr_packages | {"plasma-discover"}
+    query = run(["dnf", "--cacheonly", "repoquery", "--installed", "--queryformat",
+                 "%{name}|%{full_nevra}|%{from_repo}\n", *sorted(names)], timeout=60)
+    origins = {}
+    for row in query.stdout.splitlines():
+        name, nevra, repository = row.split("|")
+        require(name not in origins, "Expected one installed RPM for " + name)
+        origins[name] = {"nevra": nevra, "repository": repository}
+    require(origins.keys() == names, "Missing desktop RPMs: " + ", ".join(sorted(names - origins.keys())))
+    for name in copr_packages:
+        require(origins[name]["repository"] == copr_repository,
+                name + " was installed from " + origins[name]["repository"])
+    return origins
+
+
+def verify_legacy_desktop_packages(result):
+    hotfix_packages = []
+    for package in result["build_info"]["dfm_hotfix"]["runtime_rpms"]:
+        actual = run(["rpm", "-q", "--qf", "%{EPOCHNUM}\t%{VERSION}\t%{RELEASE}\t%{ARCH}\t%{SOURCERPM}", package["name"]]).stdout.split("\t")
+        require(actual == [str(package["epoch"]), package["version"], package["release"], package["arch"], package["source_rpm"]],
+                "The tested DFM package differs from the verified temporary hotfix: " + package["name"])
+        hotfix_packages.append(package["name"] + "-" + package["version"] + "-" + package["release"])
+    result["verified_dfm_hotfix_packages"] = hotfix_packages
+    base = result["build_info"]["desktop_base_hotfix"]
+    actual_base = run(["rpm", "-q", "--qf", "%{EPOCHNUM}\t%{VERSION}\t%{RELEASE}\t%{ARCH}\t%{SOURCERPM}", base["name"]]).stdout.split("\t")
+    require(actual_base == ["0", base["version"], base["release"], "noarch", base["binary_rpm"]["source_rpm"]],
+            "The desktop base package differs from the verified temporary dependency adaptation.")
+    result["verified_desktop_base_hotfix"] = base["name"] + "-" + base["version"] + "-" + base["release"]
+    schemas = result["build_info"]["schemas_hotfix"]
+    require((schemas["name"], schemas["version"], schemas["release"]) ==
+            ("deepin-desktop-schemas", "6.0.13", "1.1.remix1.fc45")
+            and schemas.get("build_success") is True
+            and schemas["strict_schema_check"].get("success") is True
+            and schemas["strict_schema_check"].get("command") == "glib-compile-schemas --strict --dry-run",
+            "The desktop schema repair lacks the expected identity or successful strict build check.")
+    actual_schemas = run(["rpm", "-q", "--qf", "%{EPOCHNUM}\t%{VERSION}\t%{RELEASE}\t%{ARCH}\t%{SOURCERPM}", schemas["name"]]).stdout.split("\t")
+    require(actual_schemas == ["0", schemas["version"], schemas["release"], "noarch", schemas["binary_rpm"]["source_rpm"]],
+            "The installed desktop schemas differ from the verified temporary repair.")
+    result["verified_schemas_hotfix"] = schemas["name"] + "-" + schemas["version"] + "-" + schemas["release"]
+
+
 def baseline(phase, expected_uuid=""):
     require(phase in {"live", "installed"}, "Invalid phase.")
     test = test_context()
@@ -265,29 +312,10 @@ def baseline(phase, expected_uuid=""):
               "build_info": json.loads(Path("/usr/share/fedora-dde-remix/build-info.json").read_text()),
               "packages": run(["rpm", "-q", "ddm", "treeland", "dde-session", "dde-shell",
                                 "selinux-policy-targeted"], check=False).stdout.splitlines()}
-    hotfix_packages = []
-    for package in result["build_info"]["dfm_hotfix"]["runtime_rpms"]:
-        actual = run(["rpm", "-q", "--qf", "%{EPOCHNUM}\t%{VERSION}\t%{RELEASE}\t%{ARCH}\t%{SOURCERPM}", package["name"]]).stdout.split("\t")
-        require(actual == [str(package["epoch"]), package["version"], package["release"], package["arch"], package["source_rpm"]],
-                "The tested DFM package differs from the verified temporary hotfix: " + package["name"])
-        hotfix_packages.append(package["name"] + "-" + package["version"] + "-" + package["release"])
-    result["verified_dfm_hotfix_packages"] = hotfix_packages
-    base = result["build_info"]["desktop_base_hotfix"]
-    actual_base = run(["rpm", "-q", "--qf", "%{EPOCHNUM}\t%{VERSION}\t%{RELEASE}\t%{ARCH}\t%{SOURCERPM}", base["name"]]).stdout.split("\t")
-    require(actual_base == ["0", base["version"], base["release"], "noarch", base["binary_rpm"]["source_rpm"]],
-            "The desktop base package differs from the verified temporary dependency adaptation.")
-    result["verified_desktop_base_hotfix"] = base["name"] + "-" + base["version"] + "-" + base["release"]
-    schemas = result["build_info"]["schemas_hotfix"]
-    require((schemas["name"], schemas["version"], schemas["release"]) ==
-            ("deepin-desktop-schemas", "6.0.13", "1.1.remix1.fc45")
-            and schemas.get("build_success") is True
-            and schemas["strict_schema_check"].get("success") is True
-            and schemas["strict_schema_check"].get("command") == "glib-compile-schemas --strict --dry-run",
-            "The desktop schema repair lacks the expected identity or successful strict build check.")
-    actual_schemas = run(["rpm", "-q", "--qf", "%{EPOCHNUM}\t%{VERSION}\t%{RELEASE}\t%{ARCH}\t%{SOURCERPM}", schemas["name"]]).stdout.split("\t")
-    require(actual_schemas == ["0", schemas["version"], schemas["release"], "noarch", schemas["binary_rpm"]["source_rpm"]],
-            "The installed desktop schemas differ from the verified temporary repair.")
-    result["verified_schemas_hotfix"] = schemas["name"] + "-" + schemas["version"] + "-" + schemas["release"]
+    if result["build_info"].get("desktop_source") == "copr":
+        result["desktop_package_origins"] = desktop_package_origins(copr["repository"])
+    else:
+        verify_legacy_desktop_packages(result)
     user = "liveuser" if phase == "live" else USERNAME
     account = pwd.getpwnam(user)
     groups = [grp.getgrgid(g).gr_name for g in os.getgrouplist(user, account.pw_gid)]

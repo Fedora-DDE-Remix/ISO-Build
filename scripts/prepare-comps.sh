@@ -28,7 +28,7 @@ key_sha256=eb44eeabc2a5546db7b72d9f5adc6d9c17f7a4b7456e579e3dc0d964e2455200
 key_fingerprint=1E6DCAB9CD7C35C002E28E9737CFB2A4FF3592C8
 repository_id=copr:copr.fedorainfracloud.org:mozixun:Fedora-DDE-Remix
 repository_url=https://download.copr.fedorainfracloud.org/results/mozixun/Fedora-DDE-Remix/fedora-45-x86_64/
-minimum_evr=0:6.2.1-5.fc45
+minimum_evr=0:6.2.1-7.fc45
 mode=repository
 nevra_format='%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n'
 

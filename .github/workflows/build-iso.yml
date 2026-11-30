@@ -106,57 +106,6 @@ jobs:
           Path('.build/installer-rpms/verified-input.json').write_text(json.dumps(data, indent=2) + '\n')
           PY
 
-      - name: Download the pinned complete DFM hotfix
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import json, re, subprocess
-          from pathlib import Path
-          expected = json.loads(Path('config/dfm-hotfix-input.json').read_text())
-          repository = 'Fedora-DDE-Remix/ISO-Build'
-          assert type(expected['schema']) is int and expected['schema'] in (1, 2) and expected['repository'] == repository
-          assert re.fullmatch(r'[0-9a-f]{40}', expected['build_commit'])
-          assert re.fullmatch(r'[0-9a-f]{64}', expected['sha256'])
-          assert type(expected['run_id']) is int and expected['run_id'] > 0
-          assert type(expected['artifact_id']) is int and expected['artifact_id'] > 0
-          def api(path):
-              return json.loads(subprocess.check_output(['gh', 'api', 'repos/' + repository + path], text=True))
-          verification_run = expected['run_id']
-          verification_commit = expected['build_commit']
-          if expected['schema'] == 2:
-              verification_run = expected['validation_run_id']
-              verification_commit = expected['validation_commit']
-              assert type(verification_run) is int and verification_run > 0
-              assert re.fullmatch(r'[0-9a-f]{40}', verification_commit)
-              original = expected['source_artifact']
-              assert set(original) == {'id', 'sha256', 'size_in_bytes'}
-              assert type(original['id']) is int and original['id'] > 0
-              assert type(original['size_in_bytes']) is int and original['size_in_bytes'] > 0
-              assert re.fullmatch(r'[0-9a-f]{64}', original['sha256'])
-              original_run = api('/actions/runs/' + str(expected['run_id']))
-              assert original_run['head_sha'] == expected['build_commit'] and original_run['conclusion'] == 'failure'
-              original_artifact = api('/actions/artifacts/' + str(original['id']))
-              assert original_artifact['workflow_run']['id'] == expected['run_id']
-              assert original_artifact['workflow_run']['head_sha'] == expected['build_commit']
-              assert original_artifact['size_in_bytes'] == original['size_in_bytes']
-              assert original_artifact['digest'] == 'sha256:' + original['sha256']
-          run = api('/actions/runs/' + str(verification_run))
-          assert run['head_sha'] == verification_commit and run['conclusion'] == 'success'
-          artifact = api('/actions/artifacts/' + str(expected['artifact_id']))
-          assert artifact['workflow_run']['id'] == verification_run and not artifact['expired']
-          assert artifact['workflow_run']['head_sha'] == verification_commit
-          assert artifact['digest'] == 'sha256:' + expected['sha256']
-          with Path('.build/dfm-hotfix-input.zip').open('wb') as output:
-              subprocess.run(['gh', 'api', 'repos/' + repository + '/actions/artifacts/' + str(expected['artifact_id']) + '/zip'], stdout=output, check=True)
-          import hashlib
-          with Path('.build/dfm-hotfix-input.zip').open('rb') as source:
-              assert hashlib.file_digest(source, 'sha256').hexdigest() == expected['sha256']
-          print('Verified complete DFM RPM provenance, successful validation and exact artifact archive.')
-          PY
-
       - name: Build RPMs and compose the Live ISO
         shell: bash
         run: |
@@ -166,7 +115,6 @@ jobs:
             --volume "$GITHUB_WORKSPACE:/workspace:ro" \
             --volume "$GITHUB_WORKSPACE/.build/installer:/installer:ro" \
             --volume "$GITHUB_WORKSPACE/.build/installer-rpms:/installer-rpms:ro" \
-            --volume "$GITHUB_WORKSPACE/.build/dfm-hotfix-input.zip:/dfm-hotfix-input.zip:ro" \
             --volume "$RUNNER_TEMP/fedora-dde-iso-work:/work" \
             --volume "$GITHUB_WORKSPACE/artifacts:/output" \
             registry.fedoraproject.org/fedora:45 \
