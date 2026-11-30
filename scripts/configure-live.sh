@@ -40,7 +40,7 @@ expected = {'iso_repository': 'Fedora-DDE-Remix/ISO-Build',
             'installer_repository': 'Fedora-DDE-Remix/fedora-dde-installer',
             'fedora_release': '45', 'architecture': 'x86_64', 'selinux': 'enforcing',
             'copr': 'mozixun/Fedora-DDE-Remix', 'desktop_group': 'dde-desktop',
-            'desktop_source': 'copr', 'live_login': 'manual'}
+            'desktop_source': 'copr', 'live_login': 'automatic'}
 assert isinstance(data, dict) and all(data.get(k) == v for k, v in expected.items()), 'Unexpected build provenance'
 assert all(re.fullmatch(r'[0-9a-f]{40}', data.get(k, '')) for k in ('iso_commit', 'installer_commit')), 'Invalid source commit'
 comps = data.get('comps', {})
@@ -55,6 +55,9 @@ PY
     [[ -f /usr/lib/systemd/system/fedora-dde-live.service ]] || die 'The Live service is missing.'
     [[ -x /usr/bin/fedora-dde-installer-launch ]] || die 'The graphical installer launcher is missing.'
     [[ -s /usr/share/applications/fedora-dde-installer.desktop ]] || die 'The installer desktop entry is missing.'
+    [[ -x /usr/libexec/fedora-dde-live-welcome ]] || die 'The Live welcome application is missing.'
+    [[ -s /usr/share/wayland-sessions/treeland.desktop && -s /etc/pam.d/ddm-autologin ]] ||
+        die 'The maintained Treeland session or DDM autologin PAM stack is missing.'
     [[ -f /usr/lib/systemd/system/ddm.service ]] || die 'DDM is missing.'
     if rpm -q systemd-homed >/dev/null 2>&1; then
         die 'systemd-homed must not be installed in this image.'
@@ -87,9 +90,7 @@ PY
     done
     [[ -s /usr/lib/dracut/dracut.conf.d/02-rescue.conf ]] || die 'dracut-config-rescue is missing.'
 
-    # The custom service supplies a password-protected account at Live boot.
-    # Disable other first-run helpers that could create an empty-password user
-    # or replace the normal DDM login configuration.
+    # Prepare the Live account and DDM settings from one service.
     for unit in livesys.service livesys-late.service initial-setup.service initial-setup-graphical.service; do
         if [[ -e /usr/lib/systemd/system/$unit || -L /etc/systemd/system/$unit ]]; then
             systemctl disable "$unit"
@@ -119,6 +120,10 @@ configure_boot() {
     # a Live boot. An installed target must never acquire a temporary account.
     local argument is_live=0
     local -a arguments
+    local live_assets=/usr/share/fedora-dde-remix/live
+    local ddm_override=/usr/share/dsg/configs/overrides/org.deepin.dde.ddm/org.deepin.dde.ddm/90-fedora-dde-live-autologin.json
+    local welcome_entry=/etc/xdg/autostart/fedora-dde-live-welcome.desktop
+    local installer_rule=/etc/polkit-1/rules.d/49-fedora-dde-live-installer.rules
     read -r -a arguments < /proc/cmdline
     for argument in "${arguments[@]}"; do
         if [[ $argument == rd.live.image ]]; then
@@ -146,18 +151,24 @@ configure_boot() {
         printf '%s\n' 'XDG_DESKTOP_DIR="$HOME/Desktop"' > /home/liveuser/.config/user-dirs.dirs
         chown liveuser:liveuser /home/liveuser/.config/user-dirs.dirs
     fi
+    # Activate these packaged templates only on the writable Live overlay.
+    install -Dm0644 "$live_assets/autologin.json" "$ddm_override"
+    install -Dm0644 "$live_assets/welcome.desktop" "$welcome_entry"
+    install -Dm0644 "$live_assets/installer.rules" "$installer_rule"
     install -d -m 0755 /run/issue.d
     printf '\nFedora DDE Remix Live: username liveuser, password liveuser.\n' > /run/issue.d/90-fedora-dde-live.issue
     # These files are created in the writable overlay, after the immutable
     # payload was labelled. Restore their Fedora contexts before DDM starts.
     restorecon -R /home/liveuser /run/issue.d
+    restorecon -R "${ddm_override%/*}"
+    restorecon "$welcome_entry" "$installer_rule"
     restorecon /etc/passwd /etc/shadow /etc/group /etc/gshadow
     for account_file in /etc/subuid /etc/subgid /var/spool/mail/liveuser; do
         if [[ -e $account_file ]]; then
             restorecon "$account_file"
         fi
     done
-    printf '%s\n' 'Live account prepared. Sign in through DDM as liveuser.'
+    printf '%s\n' 'Live account and automatic DDM session prepared.'
 }
 
 case $1 in

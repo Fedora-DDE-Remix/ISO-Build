@@ -207,7 +207,7 @@ data = {
     'desktop_source': 'copr',
     'comps': json.loads(Path('/work/comps-input.json').read_text()),
     'installer_input': json.loads(Path('/work/installer-input.json').read_text()),
-    'live_login': 'manual',
+    'live_login': 'automatic',
     'built_at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
 }
 for path in ('/work/build-info.json', '/output/build-info.json'):
@@ -220,7 +220,9 @@ mkdir -p "$config_top"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS} "$config_sourc
 install -m644 /workspace/LICENSE /workspace/README.md "$config_source/"
 install -m644 /workspace/config/{install-profile.json,fedora-dde-live.service,ddm-kmscon.conf,fedora-dde-remix.repo,RPM-GPG-KEY-fedora-dde-remix} "$config_source/config/"
 install -m644 /workspace/config/{treeland-background.json,appearance-background.json,99-fedora-dde-remix-background.gschema.override,distribution.info} "$config_source/config/"
+install -m644 /workspace/config/fedora-dde-live-{autologin.json,installer.rules,welcome.desktop} "$config_source/config/"
 install -m755 /workspace/scripts/configure-live.sh "$config_source/scripts/"
+install -m755 /workspace/scripts/live-welcome.py "$config_source/scripts/"
 install -m755 /workspace/scripts/check-copr.py "$config_source/scripts/"
 install -m755 /workspace/scripts/check-desktop-assets.py "$config_source/scripts/"
 tar -C /work/config-sources -czf "$config_top/SOURCES/fedora-dde-remix-config-$CONFIG_VERSION.tar.gz" \

@@ -66,6 +66,9 @@ grep -Eq '/usr/lib/modules/[^/]+/vmlinuz$' "$report_dir/payload-files.txt" || di
 if grep -Eq '/home/liveuser(/|$)' "$report_dir/payload-files.txt"; then
     die 'The temporary Live home directory is baked into the payload.'
 fi
+if grep -Eq '/(90-fedora-dde-live-autologin\.json|etc/xdg/autostart/fedora-dde-live-welcome\.desktop|49-fedora-dde-live-installer\.rules)$' "$report_dir/payload-files.txt"; then
+    die 'Active Live login, welcome or installer authorization settings are baked into the payload.'
+fi
 # Extract the critical binaries, underlying mountpoint directories and the
 # image's complete file-context database (including .bin/.local/substitutions).
 # Directory xattrs follow that persistent map, not mounted procfs/sysfs types.
@@ -79,6 +82,7 @@ unsquashfs -xattrs -no-progress -d "$temporary/root" "$temporary/payload.img" \
     usr/lib/os-release usr/lib/kernel/install.d \
     usr/lib/dracut/dracut.conf.d/02-rescue.conf \
     usr/lib/systemd/system/fedora-dde-live.service usr/libexec/fedora-dde-live \
+    usr/libexec/fedora-dde-live-welcome usr/share/fedora-dde-remix/live \
     usr/libexec/fedora-dde-check-copr \
     usr/libexec/fedora-dde-check-desktop-assets \
     usr/lib/systemd/system/ddm.service.d/20-fedora-kmscon.conf \
@@ -105,6 +109,10 @@ python3 "$script_dir/check-copr.py" --root "$temporary/root" \
 cmp "$script_dir/check-desktop-assets.py" "$temporary/root/usr/libexec/fedora-dde-check-desktop-assets"
 python3 "$script_dir/check-desktop-assets.py" --root "$temporary/root" \
     | tee "$report_dir/desktop-assets.json"
+cmp "$script_dir/live-welcome.py" "$temporary/root/usr/libexec/fedora-dde-live-welcome"
+for template in autologin.json installer.rules welcome.desktop; do
+    cmp "$script_dir/../config/fedora-dde-live-$template" "$temporary/root/usr/share/fedora-dde-remix/live/$template"
+done
 
 python3 - "$temporary/root" "$manifest" "$build_info" <<'PY'
 from pathlib import Path
@@ -160,7 +168,7 @@ expected = {'iso_repository': 'Fedora-DDE-Remix/ISO-Build',
             'installer_repository': 'Fedora-DDE-Remix/fedora-dde-installer',
             'fedora_release': '45', 'architecture': 'x86_64', 'selinux': 'enforcing',
             'copr': 'mozixun/Fedora-DDE-Remix', 'desktop_group': 'dde-desktop',
-            'desktop_source': 'copr', 'live_login': 'manual'}
+            'desktop_source': 'copr', 'live_login': 'automatic'}
 assert isinstance(data, dict) and all(data.get(k) == v for k, v in expected.items()), 'Unexpected build information'
 assert all(re.fullmatch(r'[0-9a-f]{40}', data.get(k, '')) for k in ('iso_commit', 'installer_commit')), 'Invalid source commit'
 # Query the extracted image database, never the builder's installed RPMs.
@@ -214,6 +222,7 @@ printf '%s\n' \
     'Desktop schemas: strict compile during compose and compiled XF86Away binding verified' \
     'Conventional kernel-install and rescue hooks: preserved' \
     'Temporary Live account and empty password entries: absent' \
+    'Live welcome application and boot-only settings templates: verified' \
     'Embedded and external RPM manifests: identical' \
     'Embedded and external build provenance JSON: validated and identical' \
     'Structural checks only; VM boot and installation still require separate verification.' \

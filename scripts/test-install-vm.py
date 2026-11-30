@@ -1217,8 +1217,22 @@ printf 'Booted Live medium: %s\\n' "$device" &&
             screen, evidence = self.wait_greeter(user, deadline, "ddm-login-password",
                 checkpoint=checkpoint, password_required=True, before_password=True)
         input_evidence = self.submit_graphical_password(screen, evidence["password_control"], password, deadline)
-        # Submit once. A slow/black authenticated session never receives a
-        # second password; the remaining original deadline is for observation.
+        result = self.wait_desktop(user, checkpoint, deadline, "ddm")
+        return dict(result, attempts=1, password_input=input_evidence)
+
+    def desktop_autologin(self, user, boot_id, timeout):
+        deadline = time.monotonic() + self.report.remaining(timeout)
+        checkpoint = {"boot_id": boot_id, "observed_at_monotonic_us": 0}
+        result = self.wait_desktop(user, checkpoint, deadline, "ddm-autologin")
+        while time.monotonic() < deadline:
+            screen = self.screen("live-welcome", deadline=deadline)
+            visible_text = re.sub(r"[^a-z0-9]+", " ", screen["text"].lower())
+            if "welcome to fedora dde remix" in visible_text:
+                return dict(result, attempts=0, welcome_screenshot=str(Path(screen["path"]).relative_to(self.output)))
+            time.sleep(max(0, min(3, deadline - time.monotonic())))
+        raise Failure("DDM logged in automatically, but the installation welcome page did not appear.")
+
+    def wait_desktop(self, user, checkpoint, deadline, pam_service):
         last = None
         last_complete = None
         authenticated = False
@@ -1237,9 +1251,9 @@ printf 'Booted Live medium: %s\\n' "$device" &&
                 visible_since = None
                 continue
             last_complete = last
-            if any(s.get("Service") == "ddm" and s.get("Class") == "user" for s in last["sessions"]):
+            if any(s.get("Service") == pam_service and s.get("Class") == "user" for s in last["sessions"]):
                 authenticated = True
-            if last["ready"]:
+            if last["ready"] and any(s.get("Service") == pam_service for s in last["ddm_sessions"]):
                 path = self.screenshot("desktop-frame")
                 frame = dict(nonblack_frame(path), captured_at=utc(),
                              screenshot=str(path.relative_to(self.output)))
@@ -1254,10 +1268,11 @@ printf 'Booted Live medium: %s\\n' "$device" &&
                         if not stable["probe_complete"]:
                             visible_since = None
                             continue
-                        require(stable["ready"], "The graphical desktop session stopped during the stability check.")
-                        return {"attempts": 1, "session": stable,
+                        require(stable["ready"] and any(s.get("Service") == pam_service for s in stable["ddm_sessions"]),
+                                "The graphical desktop session stopped during the stability check.")
+                        return {"session": stable,
                                 "nonblack_frame": frame, "nonblack_stable_seconds": round(now - visible_since, 3),
-                                "crash_check_checkpoint": checkpoint, "password_input": input_evidence}
+                                "crash_check_checkpoint": checkpoint}
                 else:
                     visible_since = None
             else:
@@ -1265,7 +1280,7 @@ printf 'Booted Live medium: %s\\n' "$device" &&
         message = ("DDM authenticated the user, but no stable session with nonblack desktop frames appeared "
                    "before the graphical login deadline; see desktop-frame-events.jsonl." if authenticated else
                    "DDM did not create an authenticated Wayland + dde-shell session before the graphical login "
-                   "deadline after one focused password submission. Last completed observation: " + json.dumps(last_complete)[-3000:])
+                   f"deadline using {pam_service}. Last completed observation: " + json.dumps(last_complete)[-3000:])
         if last is not None and not last["probe_complete"]:
             message += " Last sampling failure: " + json.dumps(last["probe_errors"])[-2000:]
         if observation_deadline_error:
@@ -1468,8 +1483,12 @@ def main():
             report.data["evidence"]["live"] = live
 
         try:
-            with report.stage("live-ddm-password-login-and-desktop"):
-                report.data["evidence"]["live_login"] = vm.desktop_login(LIVE_USER, LIVE_PASSWORD, args.desktop_timeout)
+            if live["build_info"].get("live_login") == "automatic":
+                with report.stage("live-ddm-autologin-and-welcome"):
+                    report.data["evidence"]["live_login"] = vm.desktop_autologin(LIVE_USER, live["boot_id"], args.desktop_timeout)
+            else:
+                with report.stage("live-ddm-password-login-and-desktop"):
+                    report.data["evidence"]["live_login"] = vm.desktop_login(LIVE_USER, LIVE_PASSWORD, args.desktop_timeout)
             with report.stage("live-desktop-assets"):
                 report.data["evidence"]["live_desktop_assets"] = vm.guest.check("desktop-assets", LIVE_USER, timeout=90)
             with report.stage("live-native-pam"):

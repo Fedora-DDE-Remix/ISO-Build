@@ -1,0 +1,12 @@
+{
+  "magic": "dsg.config.override",
+  "version": "1.0",
+  "contents": {
+    "autologinUser": {
+      "value": "liveuser"
+    },
+    "autologinSession": {
+      "value": "/usr/share/wayland-sessions/treeland.desktop"
+    }
+  }
+}
