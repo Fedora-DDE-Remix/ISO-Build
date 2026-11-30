@@ -5,6 +5,9 @@
 密码、时区和键盘配置，由用户决定何时重启。
 
 **当前配方为 45.20261130，使用维护者正式 COPR 仓库更新的 DDE 软件组。**
+[下载 45.20261130 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46417603665/artifacts/15378154723) ·
+[查看验证记录](VALIDATION-45.20261130.md)。
+
 `.5` 已完成同一镜像的九组实际安装测试和本机 16 GB LUKS2 图形向导验收。
 [下载上一版 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46255752296/artifacts/15308448589)。
 [查看 `.5` 的验证报告](VALIDATION-45.20261127.5.md)。

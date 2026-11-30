@@ -1,0 +1,122 @@
+[
+  {
+    "scenario": "bios-ext4",
+    "test_run_id": 46417603665,
+    "test_commit": "a0da557f043e7d6e1d03feb1a0b42d8e0b2c0d1d",
+    "artifact_id": 15380094658,
+    "evidence_zip_sha256": "8559d23c306189cd849245d5b00b74cdac7f4a60da470d560be5b4de93bc9a28",
+    "report_sha256": "df00a9d7c677e5056ef508d0d7c2e188145630c61338130a379094f8fe5974f9",
+    "iso_sha256": "3b0d8323f084dcd2a74d621e34cabf5d0ce9b40281fe67f6866f05909c3cdf8a",
+    "accelerator": "kvm",
+    "seconds": 517.34,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": null
+  },
+  {
+    "scenario": "bios-luks-ext4",
+    "test_run_id": 46417603665,
+    "test_commit": "a0da557f043e7d6e1d03feb1a0b42d8e0b2c0d1d",
+    "artifact_id": 15380604749,
+    "evidence_zip_sha256": "9172da4a0b384fd7cffe81fcf3cdfd7072493ba5b65cc4bd01a413c5d24fd6fe",
+    "report_sha256": "7ddf0759ea4e45e1738b7eedd5022876985efe83059b3d187a50c55642e34d0d",
+    "iso_sha256": "3b0d8323f084dcd2a74d621e34cabf5d0ce9b40281fe67f6866f05909c3cdf8a",
+    "accelerator": "kvm",
+    "seconds": 666.71,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": null
+  },
+  {
+    "scenario": "bios-mbr-ext4",
+    "test_run_id": 46417603665,
+    "test_commit": "a0da557f043e7d6e1d03feb1a0b42d8e0b2c0d1d",
+    "artifact_id": 15380422838,
+    "evidence_zip_sha256": "a85a6b71c2efa15540a89bb20fad49cd1ebb5d0ddb3dee481cb1d73139567559",
+    "report_sha256": "f4713e72386e17a87447c627c82ba84c159c84c3f9a803f3f75211d31aaa7c87",
+    "iso_sha256": "3b0d8323f084dcd2a74d621e34cabf5d0ce9b40281fe67f6866f05909c3cdf8a",
+    "accelerator": "kvm",
+    "seconds": 578.81,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": null
+  },
+  {
+    "scenario": "uefi-btrfs",
+    "test_run_id": 46417603665,
+    "test_commit": "a0da557f043e7d6e1d03feb1a0b42d8e0b2c0d1d",
+    "artifact_id": 15381480854,
+    "evidence_zip_sha256": "96591b2ef7cd3ab7ff0122b232c65cb6c296c10e9e6f1cfcc9dc4a724a79dfa9",
+    "report_sha256": "09f3177a2b56ca9fc232a34de05a59745a755225d65a9468c1463fc5a6a5e6eb",
+    "iso_sha256": "3b0d8323f084dcd2a74d621e34cabf5d0ce9b40281fe67f6866f05909c3cdf8a",
+    "accelerator": "kvm",
+    "seconds": 460.84,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": null
+  },
+  {
+    "scenario": "uefi-luks-btrfs-small",
+    "test_run_id": 46417603665,
+    "test_commit": "a0da557f043e7d6e1d03feb1a0b42d8e0b2c0d1d",
+    "artifact_id": 15379049686,
+    "evidence_zip_sha256": "0e6a8d4cfb356a1e102a4d1a86437fa2a71fc767fe21bf8906694a4762cad382",
+    "report_sha256": "09d63f250eff22bdda6e0afd9f09e9a674fb59a56f73c0dc61f539c6adec862e",
+    "iso_sha256": "3b0d8323f084dcd2a74d621e34cabf5d0ce9b40281fe67f6866f05909c3cdf8a",
+    "accelerator": "kvm",
+    "seconds": 636.53,
+    "virtual_disk_bytes": 16000000000,
+    "live_media_check": {
+      "exit_status": 0,
+      "output": "Booted Live medium: /dev/sr0\nPress [Esc] to abort check.\n\nThe media check is complete, the result is: PASS.\n\nIt is OK to use this media."
+    }
+  },
+  {
+    "scenario": "uefi-luks-xfs",
+    "test_run_id": 46417603665,
+    "test_commit": "a0da557f043e7d6e1d03feb1a0b42d8e0b2c0d1d",
+    "artifact_id": 15384205419,
+    "evidence_zip_sha256": "b2a4560a48bd7d3b2d31be625e7a445dba12d115c8b11fca487f70bacc79a587",
+    "report_sha256": "81d26939bd335d7e63f685aa426e41745765e6a508d10f8d77e3b939895d3459",
+    "iso_sha256": "3b0d8323f084dcd2a74d621e34cabf5d0ce9b40281fe67f6866f05909c3cdf8a",
+    "accelerator": "kvm",
+    "seconds": 508.14,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": null
+  },
+  {
+    "scenario": "uefi-preserve",
+    "test_run_id": 46417603665,
+    "test_commit": "a0da557f043e7d6e1d03feb1a0b42d8e0b2c0d1d",
+    "artifact_id": 15381761153,
+    "evidence_zip_sha256": "a69bffaaa8ef70679887444a19109dadd2921e1b1c4d03cc114616eb9c56e1dc",
+    "report_sha256": "a6bf2be22d55200bc96bbbb655d1ef28d1bb947615d6adb5f426465192f357c1",
+    "iso_sha256": "3b0d8323f084dcd2a74d621e34cabf5d0ce9b40281fe67f6866f05909c3cdf8a",
+    "accelerator": "kvm",
+    "seconds": 613.07,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": null
+  },
+  {
+    "scenario": "uefi-small",
+    "test_run_id": 46417603665,
+    "test_commit": "a0da557f043e7d6e1d03feb1a0b42d8e0b2c0d1d",
+    "artifact_id": 15381271376,
+    "evidence_zip_sha256": "90990c9f920a59babac93dab91ac93e0795ea72f69c644417598f36a78014f6f",
+    "report_sha256": "bae3fd8b732d0eb919cd36aa9296bab785a6089539ef52f52ba6ae8f965964f4",
+    "iso_sha256": "3b0d8323f084dcd2a74d621e34cabf5d0ce9b40281fe67f6866f05909c3cdf8a",
+    "accelerator": "kvm",
+    "seconds": 476.62,
+    "virtual_disk_bytes": 16000000000,
+    "live_media_check": null
+  },
+  {
+    "scenario": "uefi-xfs-home-swap",
+    "test_run_id": 46417603665,
+    "test_commit": "a0da557f043e7d6e1d03feb1a0b42d8e0b2c0d1d",
+    "artifact_id": 15381931040,
+    "evidence_zip_sha256": "8592a4b1526dd1667e7ddb26a07c119eeb85014fe29687b90f44681d451b6bf1",
+    "report_sha256": "7dd88b11f41a0af9cd5b73b255e4bcbe5d2860aea23cb2c2111aa7f936f5b94a",
+    "iso_sha256": "3b0d8323f084dcd2a74d621e34cabf5d0ce9b40281fe67f6866f05909c3cdf8a",
+    "accelerator": "kvm",
+    "seconds": 621.87,
+    "virtual_disk_bytes": 68719476736,
+    "live_media_check": null
+  }
+]
