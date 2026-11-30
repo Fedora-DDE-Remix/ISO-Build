@@ -1,5 +1,5 @@
 Name:           fedora-dde-remix-config
-Version:        45.20261127.5
+Version:        45.20261130
 Release:        1%{?dist}
 Summary:        Configuration for the Fedora DDE Remix Live ISO
 License:        GPL-3.0-or-later
@@ -24,7 +24,7 @@ Requires:       python3
 Requires:       rpm
 Requires:       policycoreutils
 Requires:       libselinux-utils
-Requires:       deepin-desktop-schemas >= 6.0.13-1.1.remix1
+Requires:       deepin-desktop-schemas >= 6.0.13-2
 Requires:       desktop-backgrounds-basic
 Requires:       generic-logos
 Requires:       fedora-remix-logos
@@ -98,6 +98,9 @@ install -Dm644 config/distribution.info %{buildroot}%{_datadir}/deepin/distribut
 %{_datadir}/deepin/distribution.info
 
 %changelog
+* Mon Nov 30 2026 Fedora DDE Remix contributors - 45.20261130-1
+- Use the maintained desktop group and require the published schema fix.
+
 * Sun Nov 29 2026 Fedora DDE Remix contributors - 45.20261127.5-1
 - Version the ISO configuration for the Live media-check fix.
 
