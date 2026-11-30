@@ -2,7 +2,7 @@
 Description=Prepare the Fedora DDE Remix Live session
 ConditionKernelCommandLine=rd.live.image
 After=local-fs.target systemd-sysusers.service
-Before=display-manager.service ddm.service
+Before=dde-dconfig-daemon.service polkit.service display-manager.service ddm.service
 
 [Service]
 Type=oneshot

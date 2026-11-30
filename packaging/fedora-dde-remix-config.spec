@@ -1,5 +1,5 @@
 Name:           fedora-dde-remix-config
-Version:        45.20261130
+Version:        45.20261201
 Release:        1%{?dist}
 Summary:        Configuration for the Fedora DDE Remix Live ISO
 License:        GPL-3.0-or-later
@@ -21,6 +21,8 @@ Requires:       shadow-utils
 Requires:       sudo
 Requires:       xdg-user-dirs
 Requires:       python3
+Requires:       python3-gobject
+Requires:       gtk4
 Requires:       rpm
 Requires:       policycoreutils
 Requires:       libselinux-utils
@@ -34,8 +36,8 @@ Requires:       glib2
 %description
 Release-specific configuration for the Fedora 45 DDE Remix ISO.
 It selects the Fedora PAM and SELinux Enforcing installation profile, requires
-the maintainer's DDM and DDE SELinux policy packages, and prepares a temporary
-password-authenticated Live user only when booting Live media. It also reserves
+the maintainer's DDM and DDE SELinux policy packages, and enables automatic
+login and an installation welcome page when booting Live media. It also reserves
 DDM's tty1 from the Fedora kmscon console to avoid competing DRM owners.
 The maintained Fedora DDE Remix COPR repository remains enabled after installation,
 with its verified project signing key and normal RPM signature checks.
@@ -53,6 +55,10 @@ install -Dm644 config/install-profile.json %{buildroot}%{_sysconfdir}/fedora-dde
 install -Dm644 config/fedora-dde-live.service %{buildroot}%{_unitdir}/fedora-dde-live.service
 install -Dm644 config/ddm-kmscon.conf %{buildroot}%{_unitdir}/ddm.service.d/20-fedora-kmscon.conf
 install -Dm755 scripts/configure-live.sh %{buildroot}%{_libexecdir}/fedora-dde-live
+install -Dm755 scripts/live-welcome.py %{buildroot}%{_libexecdir}/fedora-dde-live-welcome
+install -Dm644 config/fedora-dde-live-autologin.json %{buildroot}%{_datadir}/fedora-dde-remix/live/autologin.json
+install -Dm644 config/fedora-dde-live-installer.rules %{buildroot}%{_datadir}/fedora-dde-remix/live/installer.rules
+install -Dm644 config/fedora-dde-live-welcome.desktop %{buildroot}%{_datadir}/fedora-dde-remix/live/welcome.desktop
 install -Dm755 scripts/check-copr.py %{buildroot}%{_libexecdir}/fedora-dde-check-copr
 install -Dm755 scripts/check-desktop-assets.py %{buildroot}%{_libexecdir}/fedora-dde-check-desktop-assets
 install -Dm644 config/fedora-dde-remix.repo %{buildroot}%{_sysconfdir}/yum.repos.d/_copr:copr.fedorainfracloud.org:mozixun:Fedora-DDE-Remix.repo
@@ -80,6 +86,12 @@ install -Dm644 config/distribution.info %{buildroot}%{_datadir}/deepin/distribut
 %dir %{_unitdir}/ddm.service.d
 %{_unitdir}/ddm.service.d/20-fedora-kmscon.conf
 %{_libexecdir}/fedora-dde-live
+%{_libexecdir}/fedora-dde-live-welcome
+%dir %{_datadir}/fedora-dde-remix
+%dir %{_datadir}/fedora-dde-remix/live
+%{_datadir}/fedora-dde-remix/live/autologin.json
+%{_datadir}/fedora-dde-remix/live/installer.rules
+%{_datadir}/fedora-dde-remix/live/welcome.desktop
 %{_libexecdir}/fedora-dde-check-copr
 %{_libexecdir}/fedora-dde-check-desktop-assets
 %config(noreplace) %{_sysconfdir}/yum.repos.d/_copr:copr.fedorainfracloud.org:mozixun:Fedora-DDE-Remix.repo
@@ -98,6 +110,9 @@ install -Dm644 config/distribution.info %{buildroot}%{_datadir}/deepin/distribut
 %{_datadir}/deepin/distribution.info
 
 %changelog
+* Tue Dec 01 2026 Fedora DDE Remix contributors - 45.20261201-1
+- Start the Live desktop automatically and offer installation from its welcome page.
+
 * Mon Nov 30 2026 Fedora DDE Remix contributors - 45.20261130-1
 - Use the maintained desktop group and require the published schema fix.
 

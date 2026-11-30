@@ -4,7 +4,8 @@
 `Fedora-DDE-Remix/fedora-dde-installer`，在当前 Live 会话内完成安装、用户、
 密码、时区和键盘配置，由用户决定何时重启。
 
-**当前配方为 45.20261130，使用维护者正式 COPR 仓库更新的 DDE 软件组。**
+**当前配方为 45.20261201，启动 Live 后自动显示安装欢迎页。**
+上一版 45.20261130 使用维护者正式 COPR 仓库更新的 DDE 软件组。
 [下载 45.20261130 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46417603665/artifacts/15378154723) ·
 [查看验证记录](VALIDATION-45.20261130.md)。
 
@@ -130,21 +131,17 @@ mediakey `away` 键的重复元素，在真实 RPM `%check` 中严格编译全�
 
 ## Live 登录与 PAM
 
-本版使用 **手动登录**：
+Live 启动后自动进入 DDE。欢迎页的 **安装 Fedora DDE Remix** 打开图形安装器，
+**暂不安装** 进入桌面。稍后仍可通过桌面或应用菜单打开安装器。
 
-| 项目 | 值 |
-| --- | --- |
-| 用户名 | `liveuser` |
-| 密码 | `liveuser` |
-| 桌面安装入口 | 应用菜单或桌面的 Fedora DDE Remix Installer |
-
-Live 用户只在带 `rd.live.image` 的启动过程中创建，位于临时可写层，原始只读
-payload 不包含这个账户。安装目标使用安装器创建的新账户。
+临时账户及自动登录、欢迎页和安装授权设置在带 `rd.live.image` 的启动过程中创建，
+位于 Live 可写层。欢迎页和桌面入口都使用同一个安装器。安装后的系统通过 DDM
+登录用户在向导中创建的账户。
 
 维护者的 DDM `0.5.0-8` 已提供 Fedora 原生 `password-auth` / `postlogin`
 配置及 SELinux 会话处理，本仓库不再提供 `/etc/pam.d/system-login` 兼容文件。
 构建时核对实际 RPM 中的 PAM 配置，并用实际 PAM 库检查正确密码、错误密码、
-未知账户和过期账户。虚拟机检查还必须验证真实的 DDM 登录和桌面会话。
+未知账户和过期账户。虚拟机检查验证 Live 的 DDM 自动登录、欢迎页和安装后硬盘系统的密码登录。
 
 ## 构建与产物
 

@@ -1,0 +1,7 @@
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.fedoradde.installer.launch" &&
+        action.lookup("program") === "/usr/bin/fedora-dde-installer-launch" &&
+        subject.user === "liveuser" && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});

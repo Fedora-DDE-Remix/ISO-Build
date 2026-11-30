@@ -40,6 +40,11 @@ SCENARIOS = {"uefi-btrfs", "bios-ext4", "bios-mbr-ext4", "uefi-xfs-home-swap", "
              "uefi-luks-btrfs-small", "bios-luks-ext4", "uefi-luks-xfs"}
 STORAGE_EVIDENCE_NAME = "storage-cleanup-evidence.json"
 STORAGE_EVIDENCE_LIMIT = 192 * 1024
+LIVE_SESSION_FILES = (
+    Path("/usr/share/dsg/configs/overrides/org.deepin.dde.ddm/org.deepin.dde.ddm/90-fedora-dde-live-autologin.json"),
+    Path("/etc/xdg/autostart/fedora-dde-live-welcome.desktop"),
+    Path("/etc/polkit-1/rules.d/49-fedora-dde-live-installer.rules"),
+)
 
 
 def require(condition, message):
@@ -324,6 +329,9 @@ def baseline(phase, expected_uuid=""):
     if phase == "live":
         require("rd.live.image" in cmdline.split(), "The first boot did not use the final Live ISO.")
         require((INSTALLER / "scripts/fedora_backend.py").is_file(), "The ISO lacks the real installer backend.")
+        if result["build_info"].get("live_login") == "automatic":
+            require(all(path.is_file() and path.stat().st_uid == 0 for path in LIVE_SESSION_FILES),
+                    "The automatic login, welcome or installer authorization settings are missing from the Live overlay.")
         result["installer_rpm"] = run(["rpm", "-q", "fedora-dde-installer"]).stdout.strip()
     else:
         require("rd.live.image" not in cmdline.split() and "root=live:" not in cmdline,
@@ -376,6 +384,8 @@ def baseline(phase, expected_uuid=""):
             result["preserved_esp"] = dict(esp_current, marker_sha256=esp["marker_sha256"], verified=True)
         require(run(["getent", "passwd", "liveuser"], check=False).returncode != 0,
                 "The temporary Live account leaked into the installed system.")
+        require(not any(os.path.lexists(path) for path in LIVE_SESSION_FILES),
+                "Live session settings leaked into the installed system.")
         shadow = run(["getent", "shadow", "root"]).stdout.split(":")
         require(len(shadow) >= 2 and shadow[1].startswith(("!", "*")), "The installed root account is not locked.")
         require(socket.gethostname() == HOSTNAME, "Installed hostname mismatch.")
@@ -463,7 +473,7 @@ def session(user, since_monotonic_us=None, expected_boot_id=None, *, budget_seco
             if data["Name"] == user:
                 result["sessions"].append(data)
         result["ddm_sessions"] = [s for s in result["sessions"]
-                                  if s["Service"] == "ddm" and s["Type"] == "wayland"
+                                  if s["Service"] in {"ddm", "ddm-autologin"} and s["Type"] == "wayland"
                                   and s["Class"] == "user" and s["Active"] == "yes" and s["State"] == "active"]
         procs = probe.collect("processes", lambda: processes(probe=probe))
         result["dde_shell"] = [p for p in procs if p["uid"] == uid and p["comm"] == "dde-shell"]
