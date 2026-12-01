@@ -4,7 +4,11 @@
 `Fedora-DDE-Remix/fedora-dde-installer`，在当前 Live 会话内完成安装、用户、
 密码、时区和键盘配置，由用户决定何时重启。
 
-**当前配方为 45.20261201，启动 Live 后自动显示安装欢迎页。**
+**当前配方为 45.20261201.1，使用 Fedora BGRT/Spinner 开机动画。**
+[下载 45.20261201.1 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46549434587/artifacts/15441543552) ·
+[查看验证记录](VALIDATION-45.20261201.1.md)。
+
+45.20261201 的 Live 启动后会自动显示安装欢迎页。
 [下载 45.20261201 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46481703464/artifacts/15409388816) ·
 [查看验证记录](VALIDATION-45.20261201.md)。
 
@@ -131,6 +135,13 @@ mediakey `away` 键的重复元素，在真实 RPM `%check` 中严格编译全�
 生成的 override，并将该包自己的背景默认值也改为现存 JPEG。当前使用维护者的
 `6.0.13-2.fc45`。镜像和 VM 会读取实际编译缓存，确认
 该快捷键 schema 存在并保留原默认值；详见[schemas 临时修复](packaging/hotfix/deepin-desktop-schemas/README.md)。
+
+## Plymouth 开机动画
+
+Live 和安装后的系统均使用 Fedora 提供的 BGRT/Spinner 主题，底部显示
+`fedora-remix-logos` 的 Remix 标识。普通启动和介质自检都请求图形启动。
+构建验证 Live initrd 包含动画资源、图形插件和水印，安装测试核对硬盘系统
+重建的 initrd。
 
 ## Live 登录与 PAM
 

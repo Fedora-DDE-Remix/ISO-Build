@@ -282,6 +282,33 @@ def verify_legacy_desktop_packages(result):
     result["verified_schemas_hotfix"] = schemas["name"] + "-" + schemas["version"] + "-" + schemas["release"]
 
 
+def verify_plymouth(phase, cmdline):
+    theme = run(["plymouth-set-default-theme"]).stdout.strip()
+    require(theme == "bgrt", "The guest does not select Fedora's BGRT theme.")
+    watermark = Path("/usr/share/plymouth/themes/spinner/watermark.png")
+    logo = Path("/usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Transparent-Blue.png")
+    image = watermark.read_bytes()
+    require(image == logo.read_bytes(), "Plymouth is missing the packaged Remix watermark.")
+    result = {"theme": theme, "watermark_sha256": hashlib.sha256(image).hexdigest()}
+    if phase == "live":
+        require({"rhgb", "quiet"} <= set(cmdline.split()), "The Live boot did not request graphical Plymouth.")
+        return result
+
+    # Automated installs use a serial console. Inspect the same initrd used
+    # for a normal graphical hard-disk boot, including the embedded watermark.
+    initrd = Path("/boot") / f"initramfs-{os.uname().release}.img"
+    listing = run(["lsinitrd", str(initrd)], timeout=90).stdout.splitlines()
+    names = {line.split()[-1].removeprefix("./") for line in listing if line.split()}
+    require({"usr/share/plymouth/themes/bgrt/bgrt.plymouth",
+             "usr/share/plymouth/themes/spinner/throbber-0001.png",
+             "usr/lib64/plymouth/two-step.so", str(watermark).lstrip("/")} <= names,
+            "The installed kernel's initrd lacks graphical Plymouth assets.")
+    embedded = subprocess.check_output(["lsinitrd", "-f", str(watermark).lstrip("/"), str(initrd)], timeout=90)
+    require(embedded == image, "The installed initrd Plymouth watermark differs from the packaged logo.")
+    result["verified_initrd"] = str(initrd)
+    return result
+
+
 def baseline(phase, expected_uuid=""):
     require(phase in {"live", "installed"}, "Invalid phase.")
     test = test_context()
@@ -321,6 +348,8 @@ def baseline(phase, expected_uuid=""):
         result["desktop_package_origins"] = desktop_package_origins(copr["repository"])
     else:
         verify_legacy_desktop_packages(result)
+    if result["build_info"].get("plymouth_theme") == "bgrt":
+        result["plymouth"] = verify_plymouth(phase, cmdline)
     user = "liveuser" if phase == "live" else USERNAME
     account = pwd.getpwnam(user)
     groups = [grp.getgrgid(g).gr_name for g in os.getgrouplist(user, account.pw_gid)]
