@@ -5,6 +5,8 @@
 密码、时区和键盘配置，由用户决定何时重启。
 
 **当前配方为 45.20261201.1，使用 Fedora BGRT/Spinner 开机动画。**
+[下载 45.20261201.1 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46549434587/artifacts/15441543552) ·
+[查看验证记录](VALIDATION-45.20261201.1.md)。
 
 45.20261201 的 Live 启动后会自动显示安装欢迎页。
 [下载 45.20261201 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46481703464/artifacts/15409388816) ·
