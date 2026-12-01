@@ -36,7 +36,11 @@ Requires:       plymouth-theme-spinner
 Requires:       glib2
 
 %description
-Release-specific configuration for the Fedora 45 DDE Remix ISO.
+Release-specific configuration for the Fedora Remix DDE Live ISO.
+Fedora Remix DDE is a community Fedora Remix, not an official Fedora product.
+It contains modified Fedora software and third-party packages; unmodified Fedora
+is available from https://fedoraproject.org/. It is not affiliated with or
+endorsed by the Fedora Project or Red Hat.
 It selects the Fedora PAM and SELinux Enforcing installation profile, requires
 the maintainer's DDM and DDE SELinux policy packages, and enables automatic
 login and an installation welcome page when booting Live media. It also reserves

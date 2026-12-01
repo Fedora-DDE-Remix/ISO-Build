@@ -25,14 +25,20 @@ def activate(application):
         description = "你可以先体验桌面，也可以现在安装。稍后仍可从桌面打开安装器。"
         install_label, dismiss_label = "安装 Fedora Remix DDE…", "暂不安装"
         launch_error = "安装器启动失败。请重试。"
+        notice = ("Fedora Remix DDE 包含修改过的 Fedora 软件和第三方软件。"
+                  "未修改的 Fedora 可从 https://fedoraproject.org/ 获取。"
+                  "本项目为社区项目，与 Fedora Project 或 Red Hat 无隶属或背书关系。")
     else:
         title = "Welcome to Fedora Remix DDE"
         description = "Try the desktop or install now. You can also open the installer from the desktop later."
         install_label, dismiss_label = "Install Fedora Remix DDE…", "Not Now"
         launch_error = "The installer could not start. Try again."
+        notice = ("Fedora Remix DDE contains modified Fedora software and third-party packages. "
+                  "Unmodified Fedora is available from https://fedoraproject.org/. "
+                  "This community project is not affiliated with or endorsed by the Fedora Project or Red Hat.")
 
     window = Gtk.ApplicationWindow(application=application, title=title, resizable=False)
-    window.set_default_size(540, 300)
+    window.set_default_size(560, 380)
     layout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20,
                      margin_top=36, margin_bottom=32, margin_start=36, margin_end=36)
     window.set_child(layout)
@@ -56,6 +62,10 @@ def activate(application):
     layout.append(buttons)
     status = Gtk.Label(label=launch_error, visible=False, wrap=True)
     layout.append(status)
+    notice_label = Gtk.Label(label=notice, wrap=True, max_width_chars=62,
+                             justify=Gtk.Justification.CENTER)
+    notice_label.add_css_class("dim-label")
+    layout.append(notice_label)
 
     def report_failure(error):
         print(error.message, file=sys.stderr)

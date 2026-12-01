@@ -1,5 +1,9 @@
 # Fedora Remix DDE ISO
 
+> Fedora Remix DDE 是社区 Fedora Remix，不是 Fedora 官方产品。它包含修改过的
+> Fedora 软件和第三方软件；未修改的 Fedora 可从 <https://fedoraproject.org/> 获取。
+> 本项目与 Fedora Project 或 Red Hat 无隶属或背书关系。
+
 此仓库构建 **Fedora 45 / x86_64 的传统可写系统 Live ISO**。安装器采用
 `Fedora-DDE-Remix/fedora-dde-installer`，在当前 Live 会话内完成安装、用户、
 密码、时区和键盘配置，由用户决定何时重启。
