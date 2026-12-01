@@ -62,6 +62,7 @@ lsinitrd "$temporary/initrd.img" > "$report_dir/initrd-files.txt"
 grep -Eq '^-..x.*[[:blank:]](\./)?usr/bin/checkisomd5$' "$report_dir/initrd-files.txt" || die 'The Live initrd lacks executable /usr/bin/checkisomd5.'
 grep -Eq '^[[:space:]]*plymouth[[:space:]]*$' "$report_dir/initrd-modules.txt" || die 'The Live initrd lacks Plymouth.'
 watermark=usr/share/plymouth/themes/spinner/watermark.png
+logo=usr/share/pixmaps/fedora-dde-remix/fedora-remix-blue-transparent
 for member in usr/share/plymouth/themes/bgrt/bgrt.plymouth \
               usr/share/plymouth/themes/spinner/{spinner.plymouth,throbber-0001.png,entry.png,lock.png} \
               usr/lib64/plymouth/two-step.so "$watermark"; do
@@ -104,8 +105,7 @@ unsquashfs -xattrs -no-progress -d "$temporary/root" "$temporary/payload.img" \
     usr/share/fedora-dde-remix/rpm-manifest.txt \
     usr/share/fedora-dde-remix/build-info.json \
     usr/share/backgrounds/images/earth_from_space.jpg \
-    usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Black-Blue.png \
-    usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Transparent-Blue.png \
+    "$logo.svg" "$logo.png" \
     "$watermark" \
     usr/share/deepin/distribution.info \
     usr/share/dsg/configs/overrides/org.deepin.dde.treeland \
@@ -115,7 +115,8 @@ unsquashfs -xattrs -no-progress -d "$temporary/root" "$temporary/payload.img" \
     "${selinux_paths[@]}" \
     > "$report_dir/payload-extract.log"
 cmp "$temporary/plymouth-watermark.png" "$temporary/root/$watermark"
-cmp "$temporary/root/$watermark" "$temporary/root/usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Transparent-Blue.png"
+cmp "$temporary/root/$watermark" "$temporary/root/$logo.png"
+cmp "$script_dir/../config/fedora-remix-blue-transparent.svg" "$temporary/root/$logo.svg"
 python3 "$script_dir/check-selinux.py" verify "$temporary/root" \
     | tee "$report_dir/selinux-labels.txt"
 cmp "$script_dir/check-copr.py" "$temporary/root/usr/libexec/fedora-dde-check-copr"
@@ -213,7 +214,7 @@ required = {'dde-desktop-comps', 'ddm', 'dde-session', 'dde-shell', 'treeland',
             'ddm-selinux', 'dde-daemon-selinux', 'dde-api-selinux', 'deepin-system-monitor-selinux',
             'selinux-policy-targeted', 'policycoreutils', 'libselinux-utils',
             'cryptsetup', 'systemd-udev', 'deepin-desktop-schemas', 'desktop-backgrounds-basic',
-            'generic-logos', 'fedora-remix-logos', 'plymouth-theme-spinner', 'plymouth-plugin-two-step'}
+            'generic-logos', 'plymouth-theme-spinner', 'plymouth-plugin-two-step'}
 assert required <= names, f'Required RPMs missing: {sorted(required - names)}'
 base_requires = subprocess.check_output(
     ['rpm', '--root', str(root), '--dbpath', '/usr/lib/sysimage/rpm', '-q', '--requires', 'deepin-desktop-base'],

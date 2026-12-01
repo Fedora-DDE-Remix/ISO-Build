@@ -7,7 +7,7 @@ URL:            https://github.com/Fedora-DDE-Remix/ISO-Build
 Source0:        %{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildRequires:  systemd-rpm-macros
-BuildRequires:  fedora-remix-logos
+BuildRequires:  librsvg2-tools
 # The installer is installed explicitly by the Live recipe and removed from
 # the installed system. This configuration package must survive that removal.
 Requires:       ddm >= 0.5.0-8
@@ -30,7 +30,6 @@ Requires:       libselinux-utils
 Requires:       deepin-desktop-schemas >= 6.0.13-2
 Requires:       desktop-backgrounds-basic
 Requires:       generic-logos
-Requires:       fedora-remix-logos
 Requires:       plymouth-theme-spinner
 # Fedora's glib2 file triggers compile GSettings schema overrides on changes.
 Requires:       glib2
@@ -43,15 +42,16 @@ login and an installation welcome page when booting Live media. It also reserves
 DDM's tty1 from the Fedora kmscon console to avoid competing DRM owners.
 The maintained Fedora DDE Remix COPR repository remains enabled after installation,
 with its verified project signing key and normal RPM signature checks.
-The Plymouth startup animation uses Fedora's BGRT and Spinner themes with a
-Fedora Remix watermark. The desktop and lockscreen use Fedora backgrounds and
-Fedora Remix logos through Treeland, DDE appearance, GSettings and DSysInfo.
-Generic system logos replace the restricted Fedora branding.
+The Plymouth startup animation uses Fedora's BGRT and Spinner themes. Its
+watermark and the DSysInfo distribution logo come from the same Remix SVG.
+Treeland and DDE use Fedora-packaged backgrounds through DConfig and GSettings.
+Generic system artwork supplies the system-logos dependency.
 
 %prep
 %setup -q
 
 %build
+rsvg-convert --format=png --output=fedora-remix-blue-transparent.png config/fedora-remix-blue-transparent.svg
 
 %install
 install -Dm644 config/install-profile.json %{buildroot}%{_sysconfdir}/fedora-dde-installer/install-profile.json
@@ -70,7 +70,11 @@ install -Dm644 config/treeland-background.json %{buildroot}%{_datadir}/dsg/confi
 install -Dm644 config/appearance-background.json %{buildroot}%{_datadir}/dsg/configs/overrides/org.deepin.dde.appearance/org.deepin.dde.appearance/90-fedora-dde-remix-background.json
 install -Dm644 config/99-fedora-dde-remix-background.gschema.override %{buildroot}%{_datadir}/glib-2.0/schemas/99-fedora-dde-remix-background.gschema.override
 install -Dm644 config/distribution.info %{buildroot}%{_datadir}/deepin/distribution.info
-install -Dm644 %{_datadir}/pixmaps/fedora-remix-logos/Fedora-Remix-Transparent-Blue.png \
+install -Dm644 config/fedora-remix-blue-transparent.svg \
+    %{buildroot}%{_datadir}/pixmaps/fedora-dde-remix/fedora-remix-blue-transparent.svg
+install -Dm644 fedora-remix-blue-transparent.png \
+    %{buildroot}%{_datadir}/pixmaps/fedora-dde-remix/fedora-remix-blue-transparent.png
+install -Dm644 fedora-remix-blue-transparent.png \
     %{buildroot}%{_datadir}/plymouth/themes/spinner/watermark.png
 
 %post
@@ -113,11 +117,15 @@ install -Dm644 %{_datadir}/pixmaps/fedora-remix-logos/Fedora-Remix-Transparent-B
 %{_datadir}/glib-2.0/schemas/99-fedora-dde-remix-background.gschema.override
 %dir %{_datadir}/deepin
 %{_datadir}/deepin/distribution.info
+%dir %{_datadir}/pixmaps/fedora-dde-remix
+%{_datadir}/pixmaps/fedora-dde-remix/fedora-remix-blue-transparent.svg
+%{_datadir}/pixmaps/fedora-dde-remix/fedora-remix-blue-transparent.png
 %{_datadir}/plymouth/themes/spinner/watermark.png
 
 %changelog
 * Tue Dec 01 2026 Fedora DDE Remix contributors - 45.20261201.2-1
 - Version the ISO recipe for the installer fullscreen startup fix.
+- Render the supplied Remix SVG for Plymouth and the distribution logo.
 
 * Tue Dec 01 2026 Fedora DDE Remix contributors - 45.20261201.1-1
 - Install Fedora's graphical Plymouth theme and its Remix watermark.

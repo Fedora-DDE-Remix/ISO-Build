@@ -4,7 +4,7 @@
 `Fedora-DDE-Remix/fedora-dde-installer`，在当前 Live 会话内完成安装、用户、
 密码、时区和键盘配置，由用户决定何时重启。
 
-**当前配方为 45.20261201.2，包含安装器启动全屏修复。**
+**当前配方为 45.20261201.2，包含安装器启动全屏修复和新版 Remix 标识。**
 最近一次已验证的镜像为 45.20261201.1，使用 Fedora BGRT/Spinner 开机动画。
 [下载 45.20261201.1 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46549434587/artifacts/15441543552) ·
 [查看验证记录](VALIDATION-45.20261201.1.md)。
@@ -121,8 +121,8 @@ root/home 子卷，ext4/XFS 的 home 是根内目录。开机交互输入口令�
 
 ### 默认壁纸与 Remix 标识
 
-45.20261127.2 使用 `desktop-backgrounds-basic` 提供的 JPEG 壁纸和
-`fedora-remix-logos` 的 Remix 标识。配置 RPM 管理 Treeland、appearance DConfig、
+默认 JPEG 壁纸由 `desktop-backgrounds-basic` 提供。系统标识由
+`config/fedora-remix-blue-transparent.svg` 生成。配置 RPM 管理 Treeland、appearance DConfig、
 GSettings 的默认路径以及 DSysInfo 的 `distribution.info`；镜像检查会读取实际文件、
 RPM 所有者及编译后的 GSettings 默认值，VM 在真实登录后继续核对用户的有效 DConfig。
 新默认值不重置已有用户的自选壁纸。
@@ -139,8 +139,9 @@ mediakey `away` 键的重复元素，在真实 RPM `%check` 中严格编译全�
 
 ## Plymouth 开机动画
 
-Live 和安装后的系统均使用 Fedora 提供的 BGRT/Spinner 主题，底部显示
-`fedora-remix-logos` 的 Remix 标识。普通启动和介质自检都请求图形启动。
+Live 和安装后的系统均使用 Fedora 提供的 BGRT/Spinner 主题，底部水印从
+`config/fedora-remix-blue-transparent.svg` 生成，与 DDE 的系统标识使用同一份 PNG。
+普通启动和介质自检都请求图形启动。
 构建验证 Live initrd 包含动画资源、图形插件和水印，安装测试核对硬盘系统
 重建的 initrd。
 

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Verify packaged desktop defaults and their actual Fedora-owned resources.
+"""Verify packaged desktop defaults and their actual image resources.
 
 This is a read-only structural check. The VM separately checks effective user
 DConfig values, generated wallpaper configuration and actual rendered frames.
@@ -19,8 +19,8 @@ import sys
 
 WALLPAPER = "/usr/share/backgrounds/images/earth_from_space.jpg"
 URI = "file://" + WALLPAPER
-LOGO = "/usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Black-Blue.png"
-TRANSPARENT_LOGO = "/usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Transparent-Blue.png"
+LOGO = "/usr/share/pixmaps/fedora-dde-remix/fedora-remix-blue-transparent.png"
+LOGO_SOURCE = "/usr/share/pixmaps/fedora-dde-remix/fedora-remix-blue-transparent.svg"
 TREELAND = "/usr/share/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.user/90-fedora-dde-remix-background.json"
 APPEARANCE = "/usr/share/dsg/configs/overrides/org.deepin.dde.appearance/org.deepin.dde.appearance/90-fedora-dde-remix-background.json"
 GSETTINGS = "/usr/share/glib-2.0/schemas/99-fedora-dde-remix-background.gschema.override"
@@ -93,20 +93,19 @@ def check(root):
     installed = subprocess.check_output(rpm + ["-q", "generic-logos", "--qf", "%{NAME}"], text=True)
     require(installed == "generic-logos", "The generic system artwork package is missing")
     wallpaper = owned(root, WALLPAPER, "desktop-backgrounds-basic")
-    logo = owned(root, LOGO, "fedora-remix-logos")
-    transparent = owned(root, TRANSPARENT_LOGO, "fedora-remix-logos")
+    logo = owned(root, LOGO, CONFIG_PACKAGE)
+    logo_source = owned(root, LOGO_SOURCE, CONFIG_PACKAGE)
     with wallpaper.open("rb") as stream:
         require(stream.read(3) == b"\xff\xd8\xff", "Default wallpaper is not a JPEG")
-    for path in (logo, transparent):
-        with path.open("rb") as stream:
-            require(stream.read(8) == b"\x89PNG\r\n\x1a\n", "Fedora Remix logo is not a PNG")
+    with logo.open("rb") as stream:
+        require(stream.read(8) == b"\x89PNG\r\n\x1a\n", "Fedora Remix logo is not a PNG")
     override(root, TREELAND, "defaultBackground", WALLPAPER)
     override(root, APPEARANCE, "Background_Uris", [URI])
     distribution = ini(owned(root, DISTRIBUTION, CONFIG_PACKAGE))
     require(distribution.sections() == ["Distribution"]
             and dict(distribution["Distribution"]) == {
                 "Name": "Fedora DDE Remix", "Logo": LOGO,
-                "LogoTransparent": TRANSPARENT_LOGO},
+                "LogoTransparent": LOGO},
             "Unexpected DSysInfo distribution name or logos")
     settings = ini(owned(root, GSETTINGS, CONFIG_PACKAGE))
     expected = {"com.deepin.dde.appearance": ("background-uris", [URI]),
@@ -139,8 +138,9 @@ def check(root):
     return {"schema": 1, "wallpaper": WALLPAPER, "wallpaper_uri": URI,
             "wallpaper_rpm_owner": "desktop-backgrounds-basic",
             "wallpaper_sha256": digest, "wallpaper_bytes": wallpaper.stat().st_size,
-            "logo": LOGO, "transparent_logo": TRANSPARENT_LOGO,
-            "logo_rpm_owner": "fedora-remix-logos", "configuration_rpm_owner": CONFIG_PACKAGE,
+            "logo": LOGO, "transparent_logo": LOGO,
+            "logo_source": LOGO_SOURCE, "logo_source_sha256": hashlib.sha256(logo_source.read_bytes()).hexdigest(),
+            "logo_rpm_owner": CONFIG_PACKAGE, "configuration_rpm_owner": CONFIG_PACKAGE,
             "system_artwork": "generic-logos", "primary_fedora_logo_package_absent": True,
             "distribution_name": "Fedora DDE Remix",
             "compiled_gsettings_defaults_verified": True,
