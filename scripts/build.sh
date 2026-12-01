@@ -29,7 +29,7 @@ dnf group info dde-desktop | tee /output/dde-desktop-group.txt
 rpm -q dde-desktop-comps | tee /output/comps-version.txt
 
 dnf -y install git rpm-build \
-    lorax-lmc-novirt systemd-rpm-macros tar gzip python3 libselinux-utils
+    lorax-lmc-novirt systemd-rpm-macros tar gzip python3 libselinux-utils fedora-remix-logos
 
 actual_ref=$(git -c safe.directory=/installer -C /installer rev-parse HEAD)
 [[ $actual_ref == "$INSTALLER_REF" ]]
@@ -208,6 +208,7 @@ data = {
     'comps': json.loads(Path('/work/comps-input.json').read_text()),
     'installer_input': json.loads(Path('/work/installer-input.json').read_text()),
     'live_login': 'automatic',
+    'plymouth_theme': 'bgrt',
     'built_at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
 }
 for path in ('/work/build-info.json', '/output/build-info.json'):

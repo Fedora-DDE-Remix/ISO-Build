@@ -40,7 +40,7 @@ expected = {'iso_repository': 'Fedora-DDE-Remix/ISO-Build',
             'installer_repository': 'Fedora-DDE-Remix/fedora-dde-installer',
             'fedora_release': '45', 'architecture': 'x86_64', 'selinux': 'enforcing',
             'copr': 'mozixun/Fedora-DDE-Remix', 'desktop_group': 'dde-desktop',
-            'desktop_source': 'copr', 'live_login': 'automatic'}
+            'desktop_source': 'copr', 'live_login': 'automatic', 'plymouth_theme': 'bgrt'}
 assert isinstance(data, dict) and all(data.get(k) == v for k, v in expected.items()), 'Unexpected build provenance'
 assert all(re.fullmatch(r'[0-9a-f]{40}', data.get(k, '')) for k in ('iso_commit', 'installer_commit')), 'Invalid source commit'
 comps = data.get('comps', {})
@@ -58,6 +58,7 @@ PY
     [[ -x /usr/libexec/fedora-dde-live-welcome ]] || die 'The Live welcome application is missing.'
     [[ -s /usr/share/wayland-sessions/treeland.desktop && -s /etc/pam.d/ddm-autologin ]] ||
         die 'The maintained Treeland session or DDM autologin PAM stack is missing.'
+    [[ $(plymouth-set-default-theme) == bgrt ]] || die 'Plymouth must select the Fedora BGRT theme.'
     [[ -f /usr/lib/systemd/system/ddm.service ]] || die 'DDM is missing.'
     if rpm -q systemd-homed >/dev/null 2>&1; then
         die 'systemd-homed must not be installed in this image.'

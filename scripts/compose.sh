@@ -47,6 +47,13 @@ ksvalidator --version F45 /work/fedora-dde-live-flat.ks
 install -m 0644 /work/fedora-dde-live-flat.ks /output/build.ks
 rpm -q lorax anaconda-core anaconda-tui python3-kickstart > /output/logs/compose-tool-versions.txt
 
+# The Lorax desktop entries already use rhgb. Bring the media-check entries
+# in line with the Fedora Workstation Live ISO before the checksum is implanted.
+templates=$(mktemp -d /work/lorax-templates.XXXXXXXX)
+cp -a /usr/share/lorax/templates.d/99-generic/. "$templates/"
+sed -i 's/rd\.live\.check quiet$/rd.live.check quiet rhgb/' \
+    "$templates"/live/config_files/x86/grub2-{bios,efi}.cfg
+
 # Follow the external %post logs while LMC runs. Anaconda deliberately waits
 # after a fatal error; preserve its diagnostics before ending that wait.
 python3 - /output/logs /work/compose-tmp /tmp livemedia-creator \
@@ -55,6 +62,7 @@ python3 - /output/logs /work/compose-tmp /tmp livemedia-creator \
     --releasever 45 --project 'Fedora DDE Remix' \
     --volid Fedora-DDE-45-x86_64 \
     --rootfs-type squashfs --nomacboot \
+    --lorax-templates "$templates" \
     --extra-boot-args 'selinux=1 enforcing=1' \
     --iso-only --iso-name "$iso_name" \
     --tmp /work/compose-tmp --resultdir /work/compose-result \

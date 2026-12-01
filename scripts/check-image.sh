@@ -51,6 +51,7 @@ for filename in sys.argv[1:]:
         assert not any(arg.startswith(('selinux=', 'enforcing=')) and arg not in ('selinux=1', 'enforcing=1')
                        for arg in entry), f'Conflicting SELinux arguments in {filename}'
         assert 'rd.live.image' in entry, f'Not a Fedora Live boot entry in {filename}'
+        assert entry.count('rhgb') == 1 and 'quiet' in entry, f'Missing graphical Plymouth arguments in {filename}'
         assert any(arg.startswith('root=live:') for arg in entry), f'Missing Live image root in {filename}'
 PY
 [[ -s $temporary/BOOTX64.EFI ]] || die 'UEFI fallback loader is empty.'
@@ -59,6 +60,17 @@ grep -Eq '^[[:space:]]*dmsquash-live[[:space:]]*$' "$report_dir/initrd-modules.t
 # Dracut can include the media-check unit even when its optional helper is missing.
 lsinitrd "$temporary/initrd.img" > "$report_dir/initrd-files.txt"
 grep -Eq '^-..x.*[[:blank:]](\./)?usr/bin/checkisomd5$' "$report_dir/initrd-files.txt" || die 'The Live initrd lacks executable /usr/bin/checkisomd5.'
+grep -Eq '^[[:space:]]*plymouth[[:space:]]*$' "$report_dir/initrd-modules.txt" || die 'The Live initrd lacks Plymouth.'
+watermark=usr/share/plymouth/themes/spinner/watermark.png
+for member in usr/share/plymouth/themes/bgrt/bgrt.plymouth \
+              usr/share/plymouth/themes/spinner/{spinner.plymouth,throbber-0001.png,entry.png,lock.png} \
+              usr/lib64/plymouth/two-step.so "$watermark"; do
+    awk -v member="$member" '$NF == member || $NF == "./" member { found = 1; exit } END { exit !found }' \
+        "$report_dir/initrd-files.txt" || die "Missing Live initrd Plymouth file: $member"
+done
+lsinitrd -f usr/share/plymouth/plymouthd.defaults "$temporary/initrd.img" > "$report_dir/plymouth-defaults.txt"
+grep -qx 'Theme=bgrt' "$report_dir/plymouth-defaults.txt" || die 'The Live initrd does not select BGRT.'
+lsinitrd -f "$watermark" "$temporary/initrd.img" > "$temporary/plymouth-watermark.png"
 
 unsquashfs -s "$temporary/payload.img" > "$report_dir/payload-superblock.txt"
 unsquashfs -l "$temporary/payload.img" > "$report_dir/payload-files.txt"
@@ -94,6 +106,7 @@ unsquashfs -xattrs -no-progress -d "$temporary/root" "$temporary/payload.img" \
     usr/share/backgrounds/images/earth_from_space.jpg \
     usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Black-Blue.png \
     usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Transparent-Blue.png \
+    "$watermark" \
     usr/share/deepin/distribution.info \
     usr/share/dsg/configs/overrides/org.deepin.dde.treeland \
     usr/share/dsg/configs/overrides/org.deepin.dde.appearance \
@@ -101,6 +114,8 @@ unsquashfs -xattrs -no-progress -d "$temporary/root" "$temporary/payload.img" \
     usr/share/applications/fedora-dde-installer.desktop \
     "${selinux_paths[@]}" \
     > "$report_dir/payload-extract.log"
+cmp "$temporary/plymouth-watermark.png" "$temporary/root/$watermark"
+cmp "$temporary/root/$watermark" "$temporary/root/usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Transparent-Blue.png"
 python3 "$script_dir/check-selinux.py" verify "$temporary/root" \
     | tee "$report_dir/selinux-labels.txt"
 cmp "$script_dir/check-copr.py" "$temporary/root/usr/libexec/fedora-dde-check-copr"
@@ -168,7 +183,7 @@ expected = {'iso_repository': 'Fedora-DDE-Remix/ISO-Build',
             'installer_repository': 'Fedora-DDE-Remix/fedora-dde-installer',
             'fedora_release': '45', 'architecture': 'x86_64', 'selinux': 'enforcing',
             'copr': 'mozixun/Fedora-DDE-Remix', 'desktop_group': 'dde-desktop',
-            'desktop_source': 'copr', 'live_login': 'automatic'}
+            'desktop_source': 'copr', 'live_login': 'automatic', 'plymouth_theme': 'bgrt'}
 assert isinstance(data, dict) and all(data.get(k) == v for k, v in expected.items()), 'Unexpected build information'
 assert all(re.fullmatch(r'[0-9a-f]{40}', data.get(k, '')) for k in ('iso_commit', 'installer_commit')), 'Invalid source commit'
 # Query the extracted image database, never the builder's installed RPMs.
@@ -198,7 +213,7 @@ required = {'dde-desktop-comps', 'ddm', 'dde-session', 'dde-shell', 'treeland',
             'ddm-selinux', 'dde-daemon-selinux', 'dde-api-selinux', 'deepin-system-monitor-selinux',
             'selinux-policy-targeted', 'policycoreutils', 'libselinux-utils',
             'cryptsetup', 'systemd-udev', 'deepin-desktop-schemas', 'desktop-backgrounds-basic',
-            'generic-logos', 'fedora-remix-logos'}
+            'generic-logos', 'fedora-remix-logos', 'plymouth-theme-spinner', 'plymouth-plugin-two-step'}
 assert required <= names, f'Required RPMs missing: {sorted(required - names)}'
 base_requires = subprocess.check_output(
     ['rpm', '--root', str(root), '--dbpath', '/usr/lib/sysimage/rpm', '-q', '--requires', 'deepin-desktop-base'],
@@ -213,6 +228,7 @@ printf '%s\n' \
     'BIOS and UEFI hybrid ISO entries: present' \
     'All ISO Linux boot entries: rd.live.image, selinux=1 and enforcing=1' \
     'Live media check: embedded checksum verified, BIOS/UEFI entries and initrd executable present' \
+    'Graphical Plymouth: BGRT, Spinner frames, unlock assets and Remix watermark present in the Live initrd' \
     'Payload: direct read-only SquashFS with dmsquash-live initrd' \
     'Actual payload SELinux xattrs: core system/DDM types and image-policy mountpoint contexts verified' \
     'DDM tty1 kmscon conflict: present and owned by the provenance-matched image configuration RPM' \
