@@ -220,7 +220,7 @@ config_source=/work/config-sources/fedora-dde-remix-config-$CONFIG_VERSION
 mkdir -p "$config_top"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS} "$config_source"/{config,scripts}
 install -m644 /workspace/LICENSE /workspace/README.md "$config_source/"
 install -m644 /workspace/config/{install-profile.json,fedora-dde-live.service,ddm-kmscon.conf,fedora-dde-remix.repo,RPM-GPG-KEY-fedora-dde-remix} "$config_source/config/"
-install -m644 /workspace/config/{treeland-background.json,appearance-background.json,99-fedora-dde-remix-background.gschema.override,distribution.info} "$config_source/config/"
+install -m644 /workspace/config/{treeland-background.json,appearance-background.json,99-fedora-dde-remix-background.gschema.override,distribution.info,fedora-remix-logos-COPYING} "$config_source/config/"
 install -m644 /workspace/config/fedora-dde-live-{autologin.json,installer.rules,welcome.desktop} "$config_source/config/"
 install -m755 /workspace/scripts/configure-live.sh "$config_source/scripts/"
 install -m755 /workspace/scripts/live-welcome.py "$config_source/scripts/"

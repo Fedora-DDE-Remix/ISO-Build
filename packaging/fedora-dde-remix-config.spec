@@ -1,5 +1,5 @@
 Name:           fedora-dde-remix-config
-Version:        45.20261201.3
+Version:        45.20261201.4
 Release:        1%{?dist}
 Summary:        Configuration for the Fedora Remix DDE Live ISO
 License:        GPL-3.0-or-later AND LicenseRef-Fedora-Logos
@@ -77,7 +77,7 @@ install -Dm644 config/99-fedora-dde-remix-background.gschema.override %{buildroo
 install -Dm644 config/distribution.info %{buildroot}%{_datadir}/deepin/distribution.info
 install -Dm644 %{_datadir}/pixmaps/fedora-remix-logos/Fedora-Remix-Black-Blue.png \
     %{buildroot}%{_datadir}/plymouth/themes/spinner/watermark.png
-install -Dm644 %{_datadir}/doc/fedora-remix-logos/COPYING \
+install -Dm644 config/fedora-remix-logos-COPYING \
     %{buildroot}%{_datadir}/licenses/%{name}/COPYING.fedora-remix-logos
 
 %post
@@ -124,6 +124,10 @@ install -Dm644 %{_datadir}/doc/fedora-remix-logos/COPYING \
 %{_datadir}/plymouth/themes/spinner/watermark.png
 
 %changelog
+* Tue Dec 01 2026 Fedora Remix DDE contributors - 45.20261201.4-1
+- Bundle the Fedora Remix logo licence text instead of reading the
+  documentation directory, which is stripped by Fedora's nodocs setting.
+
 * Tue Dec 01 2026 Fedora Remix DDE contributors - 45.20261201.3-1
 - Use the Fedora Remix DDE display name.
 - Install the official black-background Fedora Remix mark for Plymouth.
