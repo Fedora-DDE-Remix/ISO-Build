@@ -1,5 +1,5 @@
 Name:           fedora-dde-remix-config
-Version:        45.20261201.1
+Version:        45.20261201.2
 Release:        1%{?dist}
 Summary:        Configuration for the Fedora DDE Remix Live ISO
 License:        GPL-3.0-or-later
@@ -116,6 +116,9 @@ install -Dm644 %{_datadir}/pixmaps/fedora-remix-logos/Fedora-Remix-Transparent-B
 %{_datadir}/plymouth/themes/spinner/watermark.png
 
 %changelog
+* Tue Dec 01 2026 Fedora DDE Remix contributors - 45.20261201.2-1
+- Version the ISO recipe for the installer fullscreen startup fix.
+
 * Tue Dec 01 2026 Fedora DDE Remix contributors - 45.20261201.1-1
 - Install Fedora's graphical Plymouth theme and its Remix watermark.
 

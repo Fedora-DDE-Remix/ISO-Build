@@ -4,7 +4,8 @@
 `Fedora-DDE-Remix/fedora-dde-installer`，在当前 Live 会话内完成安装、用户、
 密码、时区和键盘配置，由用户决定何时重启。
 
-**当前配方为 45.20261201.1，使用 Fedora BGRT/Spinner 开机动画。**
+**当前配方为 45.20261201.2，包含安装器启动全屏修复。**
+最近一次已验证的镜像为 45.20261201.1，使用 Fedora BGRT/Spinner 开机动画。
 [下载 45.20261201.1 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46549434587/artifacts/15441543552) ·
 [查看验证记录](VALIDATION-45.20261201.1.md)。
 
@@ -24,7 +25,7 @@
 `.5` 将 Fedora 的 `isomd5sum` 加入 Live 镜像，构建时校验 ISO 内嵌校验值和
 initrd 可执行文件，小盘加密门禁会从原始介质自检项引导，并要求对挂载介质的
 `checkisomd5` 返回码为 0。
-新配方固定安装器 `0.3.0-0.4` 的源码，排除 zram 安装目标，让实际单盘进入支持
+`45.20261127.5` 固定安装器 `0.3.0-0.4` 的源码，排除 zram 安装目标，让实际单盘进入支持
 LUKS2 的全盘安装页。
 
 旧版 `45.20261127` 的真实桌面插件 SIGSEGV 和存储测试见
