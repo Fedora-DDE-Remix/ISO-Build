@@ -733,7 +733,8 @@ def encryption_check(phase):
             "Expected exactly one Argon2id password keyslot.")
     rows = [line.split() for line in (target / "etc/crypttab").read_text().splitlines()
             if line.strip() and not line.lstrip().startswith("#")]
-    require(rows == [[record["name"], "UUID=" + record["uuid"], "none", "luks,x-initrd.attach"]],
+    require(len(rows) == 1 and rows[0][:3] == [record["name"], "UUID=" + record["uuid"], "none"]
+            and set(rows[0][3].split(",")) == {"luks", "discard", "x-initrd.attach"},
             "crypttab does not request password-only encrypted root activation.")
     expected_argument = "rd.luks.uuid=luks-" + record["uuid"]
     require(expected_argument in (target / "etc/kernel/cmdline").read_text().split(),

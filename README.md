@@ -8,7 +8,7 @@
 `Fedora-DDE-Remix/fedora-dde-installer`，在当前 Live 会话内完成安装、用户、
 密码、时区和键盘配置，由用户决定何时重启。
 
-**当前配方为 45.20261201.4，包含安装器启动全屏/退出修复和 Plymouth 合规标识调整。**
+**当前配方为 45.20261201.6，包含安装器启动全屏/退出修复、加密 swap 支持、Fedora 风格存储校验和多系统 ESP 保留。**
 最近一次已验证的镜像为 45.20261201.1，使用 Fedora BGRT/Spinner 开机动画。
 [下载 45.20261201.1 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46549434587/artifacts/15441543552) ·
 [查看验证记录](VALIDATION-45.20261201.1.md)。
@@ -114,14 +114,20 @@ Live 与硬盘启动测试再用 DNF 检查源确实处于启用状态。
 新版配方包含 `cryptsetup` 和 Fedora 45 的 `systemd-udev`，后者提供
 `/usr/bin/systemd-cryptsetup` 与解锁 generator，配合安装器 0.3.0 的加密入口。
 ESP 与独立 `/boot` 保持明文；根和个人数据位于同一个 LUKS2 容器中，Btrfs 使用
-root/home 子卷，ext4/XFS 的 home 是根内目录。开机交互输入口令解锁。
-加密模式暂不接受独立明文 home、var、其他数据挂载和磁盘 swap，保留默认 zram。
-不支持复用已有 LUKS、分离头、多容器或 LVM。
+root/home 子卷，ext4/XFS 的 home 是根内目录。可选的磁盘 swap 使用同一口令的
+第二个 LUKS2 容器，并由 initramfs 与根分区一起解锁。默认 zram 仍保留，磁盘 swap
+作为额外的低优先级交换空间。开机交互输入口令解锁。加密模式仍不接受独立明文
+home、var 等其他数据挂载；不支持复用已有 LUKS、分离头、多 swap 容器或 LVM。
 
-口令使用匿名 sealed memfd 传递，crypttab 使用 `none` 密钥文件字段，目标系统
-不存放自动解锁密钥。小盘检查额外扣除 32 MiB 加密头，再应用原有 12 GiB 内层根
-下限和 payload 实际占用。`.4` 的三个加密场景已有该镜像的真实安装与硬盘解锁
+口令使用匿名 sealed memfd 传递，crypttab 使用 `none` 密钥文件字段并带
+`discard,x-initrd.attach`，目标系统不存放自动解锁密钥；加密设备的 fstab 条目
+带 `x-systemd.device-timeout=0`。小盘检查为每个 LUKS2 容器额外扣除 32 MiB
+加密头，再应用原有 12 GiB 内层根下限和 payload 实际占用。UEFI 启动链磁盘要求
+GPT，分区前检查 efivars；多系统安装可以显式保留现有 ESP 而不格式化，`/boot`
+仍由本系统独立创建和格式化。已有三个加密场景具有该镜像的真实安装与硬盘解锁
 启动报告；每次构建仍先运行 16 GB 加密 Btrfs 场景，成功后才运行其余八组。
+`.6` 新增的存储约束、ESP 保留和加密 swap 路径均由安装器单元测试覆盖，加密
+swap 尚未列入 VM 场景门禁。
 
 ### 默认壁纸与 Remix 标识
 

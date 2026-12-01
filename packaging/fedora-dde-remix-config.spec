@@ -1,5 +1,5 @@
 Name:           fedora-dde-remix-config
-Version:        45.20261201.4
+Version:        45.20261201.6
 Release:        1%{?dist}
 Summary:        Configuration for the Fedora Remix DDE Live ISO
 License:        GPL-3.0-or-later AND LicenseRef-Fedora-Logos
@@ -124,6 +124,15 @@ install -Dm644 config/fedora-remix-logos-COPYING \
 %{_datadir}/plymouth/themes/spinner/watermark.png
 
 %changelog
+* Tue Dec 01 2026 Fedora Remix DDE contributors - 45.20261201.6-1
+- Pin the installer with Fedora-aligned storage checks, UEFI GPT/
+  efivars validation, safe multi-boot ESP reuse, and LUKS discard/
+  device-timeout options.
+
+* Tue Dec 01 2026 Fedora Remix DDE contributors - 45.20261201.5-1
+- Pin the installer with encrypted swap support and the corrected
+  encryption hint layout.
+
 * Tue Dec 01 2026 Fedora Remix DDE contributors - 45.20261201.4-1
 - Bundle the Fedora Remix logo licence text instead of reading the
   documentation directory, which is stripped by Fedora's nodocs setting.
