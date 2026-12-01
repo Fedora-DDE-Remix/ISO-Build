@@ -21,14 +21,14 @@ def activate(application):
 
     chinese = any(language.startswith("zh") for language in GLib.get_language_names())
     if chinese:
-        title = "欢迎使用 Fedora DDE Remix"
+        title = "欢迎使用 Fedora Remix DDE"
         description = "你可以先体验桌面，也可以现在安装。稍后仍可从桌面打开安装器。"
-        install_label, dismiss_label = "安装 Fedora DDE Remix…", "暂不安装"
+        install_label, dismiss_label = "安装 Fedora Remix DDE…", "暂不安装"
         launch_error = "安装器启动失败。请重试。"
     else:
-        title = "Welcome to Fedora DDE Remix"
+        title = "Welcome to Fedora Remix DDE"
         description = "Try the desktop or install now. You can also open the installer from the desktop later."
-        install_label, dismiss_label = "Install Fedora DDE Remix…", "Not Now"
+        install_label, dismiss_label = "Install Fedora Remix DDE…", "Not Now"
         launch_error = "The installer could not start. Try again."
 
     window = Gtk.ApplicationWindow(application=application, title=title, resizable=False)

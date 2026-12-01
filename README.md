@@ -1,10 +1,10 @@
-# Fedora DDE Remix ISO
+# Fedora Remix DDE ISO
 
 此仓库构建 **Fedora 45 / x86_64 的传统可写系统 Live ISO**。安装器采用
 `Fedora-DDE-Remix/fedora-dde-installer`，在当前 Live 会话内完成安装、用户、
 密码、时区和键盘配置，由用户决定何时重启。
 
-**当前配方为 45.20261201.2，包含安装器启动全屏修复和新版 Remix 标识。**
+**当前配方为 45.20261201.3，包含安装器启动全屏/退出修复和 Plymouth 合规标识调整。**
 最近一次已验证的镜像为 45.20261201.1，使用 Fedora BGRT/Spinner 开机动画。
 [下载 45.20261201.1 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46549434587/artifacts/15441543552) ·
 [查看验证记录](VALIDATION-45.20261201.1.md)。
@@ -98,7 +98,7 @@ DNF 即使跳过缺失的组包并返回成功，也不能绕过这项检查。
 
 ### 安装后默认保留 COPR
 
-从 45.20261127.1 起，配方将 Fedora DDE Remix 的源文件与已核验公钥纳入
+从 45.20261127.1 起，配方将 Fedora Remix DDE 的源文件与已核验公钥纳入
 `fedora-dde-remix-config` RPM。标准 COPR 仓库 ID 保持为
 `copr:copr.fedorainfracloud.org:mozixun:Fedora-DDE-Remix`，默认启用，并保留
 `gpgcheck=1` 和 `sslverify=1`。地址使用 `$releasever`、`$basearch`；安装目标
@@ -121,8 +121,8 @@ root/home 子卷，ext4/XFS 的 home 是根内目录。开机交互输入口令�
 
 ### 默认壁纸与 Remix 标识
 
-默认 JPEG 壁纸由 `desktop-backgrounds-basic` 提供。系统标识由
-`config/fedora-remix-blue-transparent.svg` 生成。配置 RPM 管理 Treeland、appearance DConfig、
+45.20261127.2 使用 `desktop-backgrounds-basic` 提供的 JPEG 壁纸和
+`fedora-remix-logos` 的 Remix 标识。配置 RPM 管理 Treeland、appearance DConfig、
 GSettings 的默认路径以及 DSysInfo 的 `distribution.info`；镜像检查会读取实际文件、
 RPM 所有者及编译后的 GSettings 默认值，VM 在真实登录后继续核对用户的有效 DConfig。
 新默认值不重置已有用户的自选壁纸。
@@ -139,15 +139,15 @@ mediakey `away` 键的重复元素，在真实 RPM `%check` 中严格编译全�
 
 ## Plymouth 开机动画
 
-Live 和安装后的系统均使用 Fedora 提供的 BGRT/Spinner 主题，底部水印从
-`config/fedora-remix-blue-transparent.svg` 生成，与 DDE 的系统标识使用同一份 PNG。
-普通启动和介质自检都请求图形启动。
-构建验证 Live initrd 包含动画资源、图形插件和水印，安装测试核对硬盘系统
-重建的 initrd。
+Live 和安装后的系统均使用 Fedora 提供的 BGRT/Spinner 主题，底部显示
+`fedora-remix-logos` 提供的黑色背景 treatment（`Fedora-Remix-Black-Blue.png`）。
+普通启动和介质自检都请求图形启动。构建验证 Live initrd 包含动画资源、图形插件
+和水印，安装测试核对硬盘系统重建的 initrd。该标识的原始商标许可证随配置 RPM
+一并安装。
 
 ## Live 登录与 PAM
 
-Live 启动后自动进入 DDE。欢迎页的 **安装 Fedora DDE Remix** 打开图形安装器，
+Live 启动后自动进入 DDE。欢迎页的 **安装 Fedora Remix DDE** 打开图形安装器，
 **暂不安装** 进入桌面。稍后仍可通过桌面或应用菜单打开安装器。
 
 临时账户及自动登录、欢迎页和安装授权设置在带 `rd.live.image` 的启动过程中创建，
@@ -256,4 +256,4 @@ Release 尚待相应批准；现有成功结果不代替合并、发布审阅，
 - [Lorax livemedia-creator](https://weldr.io/lorax/livemedia-creator.html)
 - [Fedora 45 Lorax 源码](https://github.com/weldr/lorax/tree/f45-branch)
 - [维护者桌面安装说明](https://github.com/Fedora-DDE-Remix/Deepin-Desktop-Environment)
-- [Fedora DDE Remix 安装器](https://github.com/Fedora-DDE-Remix/fedora-dde-installer)
+- [Fedora Remix DDE 安装器](https://github.com/Fedora-DDE-Remix/fedora-dde-installer)

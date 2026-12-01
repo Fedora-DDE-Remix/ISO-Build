@@ -282,10 +282,11 @@ def verify_legacy_desktop_packages(result):
     result["verified_schemas_hotfix"] = schemas["name"] + "-" + schemas["version"] + "-" + schemas["release"]
 
 
-def verify_plymouth(phase, cmdline, logo):
+def verify_plymouth(phase, cmdline):
     theme = run(["plymouth-set-default-theme"]).stdout.strip()
     require(theme == "bgrt", "The guest does not select Fedora's BGRT theme.")
     watermark = Path("/usr/share/plymouth/themes/spinner/watermark.png")
+    logo = Path("/usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Black-Blue.png")
     image = watermark.read_bytes()
     require(image == logo.read_bytes(), "Plymouth is missing the packaged Remix watermark.")
     result = {"theme": theme, "watermark_sha256": hashlib.sha256(image).hexdigest()}
@@ -348,7 +349,7 @@ def baseline(phase, expected_uuid=""):
     else:
         verify_legacy_desktop_packages(result)
     if result["build_info"].get("plymouth_theme") == "bgrt":
-        result["plymouth"] = verify_plymouth(phase, cmdline, Path(assets["transparent_logo"]))
+        result["plymouth"] = verify_plymouth(phase, cmdline)
     user = "liveuser" if phase == "live" else USERNAME
     account = pwd.getpwnam(user)
     groups = [grp.getgrgid(g).gr_name for g in os.getgrouplist(user, account.pw_gid)]
@@ -1226,12 +1227,6 @@ def desktop_assets(user):
 
 def diagnostics():
     boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip().replace("-", "")
-    logo_dir = Path("/usr/share/pixmaps/fedora-dde-remix")
-    if logo_dir.is_dir():
-        logo_files = [str(logo_dir / f"fedora-remix-blue-transparent.{suffix}") for suffix in ("svg", "png")]
-    else:
-        logo_files = ["/usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Black-Blue.png",
-                      "/usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Transparent-Blue.png"]
     commands = {"journal": ["journalctl", "-b", "--no-pager", "-n", "250", "-o", "short-monotonic"],
                 "ddm": ["journalctl", "-b", "-u", "ddm.service", "-u", "treeland.service", "--no-pager", "-n", "200"],
                 "failed_units": ["systemctl", "--failed", "--no-pager"],
@@ -1244,7 +1239,9 @@ def diagnostics():
                 "wallpaper_factory": ["journalctl", "-b", "--no-pager", "-n", "100", "-o", "short-monotonic",
                                       "_EXE=/usr/bin/treeland-wallpaper-factory"],
                 "desktop_asset_files": ["stat", "--", "/usr/share/backgrounds/images/earth_from_space.jpg",
-                                        *logo_files, "/usr/share/deepin/distribution.info"]}
+                                        "/usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Black-Blue.png",
+                                        "/usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Transparent-Blue.png",
+                                        "/usr/share/deepin/distribution.info"]}
     for user in ("liveuser", USERNAME):
         try:
             uid = pwd.getpwnam(user).pw_uid

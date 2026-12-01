@@ -1,5 +1,5 @@
 [Unit]
-Description=Prepare the Fedora DDE Remix Live session
+Description=Prepare the Fedora Remix DDE Live session
 ConditionKernelCommandLine=rd.live.image
 After=local-fs.target systemd-sysusers.service
 Before=dde-dconfig-daemon.service polkit.service display-manager.service ddm.service

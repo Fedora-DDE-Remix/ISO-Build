@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Welcome to Fedora DDE Remix
-Name[zh_CN]=欢迎使用 Fedora DDE Remix
+Name=Welcome to Fedora Remix DDE
+Name[zh_CN]=欢迎使用 Fedora Remix DDE
 Exec=/usr/libexec/fedora-dde-live-welcome
 TryExec=/usr/libexec/fedora-dde-live-welcome
 OnlyShowIn=Deepin;

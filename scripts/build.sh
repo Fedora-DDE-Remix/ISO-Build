@@ -29,7 +29,7 @@ dnf group info dde-desktop | tee /output/dde-desktop-group.txt
 rpm -q dde-desktop-comps | tee /output/comps-version.txt
 
 dnf -y install git rpm-build \
-    lorax-lmc-novirt systemd-rpm-macros tar gzip python3 libselinux-utils librsvg2-tools
+    lorax-lmc-novirt systemd-rpm-macros tar gzip python3 libselinux-utils fedora-remix-logos
 
 actual_ref=$(git -c safe.directory=/installer -C /installer rev-parse HEAD)
 [[ $actual_ref == "$INSTALLER_REF" ]]
@@ -221,7 +221,6 @@ mkdir -p "$config_top"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS} "$config_sourc
 install -m644 /workspace/LICENSE /workspace/README.md "$config_source/"
 install -m644 /workspace/config/{install-profile.json,fedora-dde-live.service,ddm-kmscon.conf,fedora-dde-remix.repo,RPM-GPG-KEY-fedora-dde-remix} "$config_source/config/"
 install -m644 /workspace/config/{treeland-background.json,appearance-background.json,99-fedora-dde-remix-background.gschema.override,distribution.info} "$config_source/config/"
-install -m644 /workspace/config/fedora-remix-blue-transparent.svg "$config_source/config/"
 install -m644 /workspace/config/fedora-dde-live-{autologin.json,installer.rules,welcome.desktop} "$config_source/config/"
 install -m755 /workspace/scripts/configure-live.sh "$config_source/scripts/"
 install -m755 /workspace/scripts/live-welcome.py "$config_source/scripts/"

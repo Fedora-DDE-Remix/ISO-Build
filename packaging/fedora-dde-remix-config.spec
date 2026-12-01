@@ -1,13 +1,13 @@
 Name:           fedora-dde-remix-config
-Version:        45.20261201.2
+Version:        45.20261201.3
 Release:        1%{?dist}
-Summary:        Configuration for the Fedora DDE Remix Live ISO
-License:        GPL-3.0-or-later
+Summary:        Configuration for the Fedora Remix DDE Live ISO
+License:        GPL-3.0-or-later AND LicenseRef-Fedora-Logos
 URL:            https://github.com/Fedora-DDE-Remix/ISO-Build
 Source0:        %{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildRequires:  systemd-rpm-macros
-BuildRequires:  librsvg2-tools
+BuildRequires:  fedora-remix-logos
 # The installer is installed explicitly by the Live recipe and removed from
 # the installed system. This configuration package must survive that removal.
 Requires:       ddm >= 0.5.0-8
@@ -30,6 +30,7 @@ Requires:       libselinux-utils
 Requires:       deepin-desktop-schemas >= 6.0.13-2
 Requires:       desktop-backgrounds-basic
 Requires:       generic-logos
+Requires:       fedora-remix-logos
 Requires:       plymouth-theme-spinner
 # Fedora's glib2 file triggers compile GSettings schema overrides on changes.
 Requires:       glib2
@@ -40,18 +41,18 @@ It selects the Fedora PAM and SELinux Enforcing installation profile, requires
 the maintainer's DDM and DDE SELinux policy packages, and enables automatic
 login and an installation welcome page when booting Live media. It also reserves
 DDM's tty1 from the Fedora kmscon console to avoid competing DRM owners.
-The maintained Fedora DDE Remix COPR repository remains enabled after installation,
+The maintained Fedora Remix DDE COPR repository remains enabled after installation,
 with its verified project signing key and normal RPM signature checks.
-The Plymouth startup animation uses Fedora's BGRT and Spinner themes. Its
-watermark and the DSysInfo distribution logo come from the same Remix SVG.
-Treeland and DDE use Fedora-packaged backgrounds through DConfig and GSettings.
-Generic system artwork supplies the system-logos dependency.
+The Plymouth startup animation uses Fedora's BGRT and Spinner themes with the
+official Fedora Remix black-background mark. Its trademark licence is retained
+with the package. The desktop and lockscreen use Fedora backgrounds and Fedora
+Remix logos through Treeland, DDE appearance, GSettings and DSysInfo.
+Generic system logos replace the restricted Fedora branding.
 
 %prep
 %setup -q
 
 %build
-rsvg-convert --format=png --output=fedora-remix-blue-transparent.png config/fedora-remix-blue-transparent.svg
 
 %install
 install -Dm644 config/install-profile.json %{buildroot}%{_sysconfdir}/fedora-dde-installer/install-profile.json
@@ -70,12 +71,10 @@ install -Dm644 config/treeland-background.json %{buildroot}%{_datadir}/dsg/confi
 install -Dm644 config/appearance-background.json %{buildroot}%{_datadir}/dsg/configs/overrides/org.deepin.dde.appearance/org.deepin.dde.appearance/90-fedora-dde-remix-background.json
 install -Dm644 config/99-fedora-dde-remix-background.gschema.override %{buildroot}%{_datadir}/glib-2.0/schemas/99-fedora-dde-remix-background.gschema.override
 install -Dm644 config/distribution.info %{buildroot}%{_datadir}/deepin/distribution.info
-install -Dm644 config/fedora-remix-blue-transparent.svg \
-    %{buildroot}%{_datadir}/pixmaps/fedora-dde-remix/fedora-remix-blue-transparent.svg
-install -Dm644 fedora-remix-blue-transparent.png \
-    %{buildroot}%{_datadir}/pixmaps/fedora-dde-remix/fedora-remix-blue-transparent.png
-install -Dm644 fedora-remix-blue-transparent.png \
+install -Dm644 %{_datadir}/pixmaps/fedora-remix-logos/Fedora-Remix-Black-Blue.png \
     %{buildroot}%{_datadir}/plymouth/themes/spinner/watermark.png
+install -Dm644 %{_datadir}/doc/fedora-remix-logos/COPYING \
+    %{buildroot}%{_datadir}/licenses/%{name}/COPYING.fedora-remix-logos
 
 %post
 %systemd_post fedora-dde-live.service
@@ -88,6 +87,7 @@ install -Dm644 fedora-remix-blue-transparent.png \
 
 %files
 %license LICENSE
+%license %{_datadir}/licenses/%{name}/COPYING.fedora-remix-logos
 %doc README.md
 %dir %{_sysconfdir}/fedora-dde-installer
 %config(noreplace) %{_sysconfdir}/fedora-dde-installer/install-profile.json
@@ -117,55 +117,56 @@ install -Dm644 fedora-remix-blue-transparent.png \
 %{_datadir}/glib-2.0/schemas/99-fedora-dde-remix-background.gschema.override
 %dir %{_datadir}/deepin
 %{_datadir}/deepin/distribution.info
-%dir %{_datadir}/pixmaps/fedora-dde-remix
-%{_datadir}/pixmaps/fedora-dde-remix/fedora-remix-blue-transparent.svg
-%{_datadir}/pixmaps/fedora-dde-remix/fedora-remix-blue-transparent.png
 %{_datadir}/plymouth/themes/spinner/watermark.png
 
 %changelog
-* Tue Dec 01 2026 Fedora DDE Remix contributors - 45.20261201.2-1
-- Version the ISO recipe for the installer fullscreen startup fix.
-- Render the supplied Remix SVG for Plymouth and the distribution logo.
+* Tue Dec 01 2026 Fedora Remix DDE contributors - 45.20261201.3-1
+- Use the Fedora Remix DDE display name.
+- Install the official black-background Fedora Remix mark for Plymouth.
+- Retain the Fedora Remix trademark licence with the configuration package.
 
-* Tue Dec 01 2026 Fedora DDE Remix contributors - 45.20261201.1-1
+* Tue Dec 01 2026 Fedora Remix DDE contributors - 45.20261201.2-1
+- Version the ISO recipe for the installer fullscreen startup fix.
+
+* Tue Dec 01 2026 Fedora Remix DDE contributors - 45.20261201.1-1
 - Install Fedora's graphical Plymouth theme and its Remix watermark.
 
-* Tue Dec 01 2026 Fedora DDE Remix contributors - 45.20261201-1
+* Tue Dec 01 2026 Fedora Remix DDE contributors - 45.20261201-1
 - Start the Live desktop automatically and offer installation from its welcome page.
 
-* Mon Nov 30 2026 Fedora DDE Remix contributors - 45.20261130-1
+* Mon Nov 30 2026 Fedora Remix DDE contributors - 45.20261130-1
 - Use the maintained desktop group and require the published schema fix.
 
-* Sun Nov 29 2026 Fedora DDE Remix contributors - 45.20261127.5-1
+* Sun Nov 29 2026 Fedora Remix DDE contributors - 45.20261127.5-1
 - Version the ISO configuration for the Live media-check fix.
 
-* Fri Nov 27 2026 Fedora DDE Remix contributors - 45.20261127.4-1
+* Fri Nov 27 2026 Fedora Remix DDE contributors - 45.20261127.4-1
 - Compose with the installer mount namespace correction and exact RPM provenance.
 - Keep Enforcing, Fedora PAM, persistent COPR and the existing desktop resources.
 
-* Fri Nov 27 2026 Fedora DDE Remix contributors - 45.20261127.3-1
+* Fri Nov 27 2026 Fedora Remix DDE contributors - 45.20261127.3-1
 - Require the strictly validated desktop schema repair and Fedora background defaults.
 - Verify the installed mediakey schema and compiled XF86Away binding.
 
-* Fri Nov 27 2026 Fedora DDE Remix contributors - 45.20261127.2-1
+* Fri Nov 27 2026 Fedora Remix DDE contributors - 45.20261127.2-1
 - Select Fedora-packaged JPEG backgrounds and permitted Fedora Remix logos.
 - Keep existing user wallpaper settings and maintainer-owned defaults intact.
 - Ship the desktop asset verifier for image and installed-system checks.
 
-* Fri Nov 27 2026 Fedora DDE Remix contributors - 45.20261127.1-1
+* Fri Nov 27 2026 Fedora Remix DDE contributors - 45.20261127.1-1
 - Own and retain the enabled Remix COPR repository and verified signing key.
 - Verify the persistent repository in the image and after disk installation.
 
-* Fri Nov 27 2026 Fedora DDE Remix contributors - 45.20261127-1
+* Fri Nov 27 2026 Fedora Remix DDE contributors - 45.20261127-1
 - Order DDM after, and conflict it with, the Fedora kmscon console on tty1.
 - Keep other virtual consoles, Fedora PAM and SELinux Enforcing unchanged.
 
-* Thu Nov 26 2026 Fedora DDE Remix contributors - 45.20261126-1
+* Thu Nov 26 2026 Fedora Remix DDE contributors - 45.20261126-1
 - Enable SELinux Enforcing for the Live image and installed system.
 - Use the maintainer's Fedora PAM configuration and DDE SELinux policies.
 - Allow removal of the Live installer from the configured target system.
 
-* Mon Nov 23 2026 Fedora DDE Remix contributors - 45.20261123-1
+* Mon Nov 23 2026 Fedora Remix DDE contributors - 45.20261123-1
 - Select the explicit SELinux-disabled profile for this development ISO.
 - Bridge normal DDM password login to Fedora PAM without replacing DDM files.
 - Create the temporary Live user only during Live-media boot.

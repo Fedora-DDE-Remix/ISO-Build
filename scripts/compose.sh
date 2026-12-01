@@ -59,7 +59,7 @@ sed -i 's/rd\.live\.check quiet$/rd.live.check quiet rhgb/' \
 python3 - /output/logs /work/compose-tmp /tmp livemedia-creator \
     --make-iso --no-virt \
     --ks /work/fedora-dde-live-flat.ks \
-    --releasever 45 --project 'Fedora DDE Remix' \
+    --releasever 45 --project 'Fedora Remix DDE' \
     --volid Fedora-DDE-45-x86_64 \
     --rootfs-type squashfs --nomacboot \
     --lorax-templates "$templates" \

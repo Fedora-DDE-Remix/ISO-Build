@@ -157,7 +157,7 @@ configure_boot() {
     install -Dm0644 "$live_assets/welcome.desktop" "$welcome_entry"
     install -Dm0644 "$live_assets/installer.rules" "$installer_rule"
     install -d -m 0755 /run/issue.d
-    printf '\nFedora DDE Remix Live: username liveuser, password liveuser.\n' > /run/issue.d/90-fedora-dde-live.issue
+    printf '\nFedora Remix DDE Live: username liveuser, password liveuser.\n' > /run/issue.d/90-fedora-dde-live.issue
     # These files are created in the writable overlay, after the immutable
     # payload was labelled. Restore their Fedora contexts before DDM starts.
     restorecon -R /home/liveuser /run/issue.d
