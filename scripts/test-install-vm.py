@@ -1227,7 +1227,7 @@ printf 'Booted Live medium: %s\\n' "$device" &&
         while time.monotonic() < deadline:
             screen = self.screen("live-welcome", deadline=deadline)
             visible_text = re.sub(r"[^a-z0-9]+", " ", screen["text"].lower())
-            if "welcome to fedora dde remix" in visible_text:
+            if "welcome to fedora remix dde" in visible_text:
                 return dict(result, attempts=0, welcome_screenshot=str(Path(screen["path"]).relative_to(self.output)))
             time.sleep(max(0, min(3, deadline - time.monotonic())))
         raise Failure("DDM logged in automatically, but the installation welcome page did not appear.")
