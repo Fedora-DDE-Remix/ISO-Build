@@ -126,6 +126,7 @@ install -Dm644 config/fedora-remix-logos-COPYING \
 %changelog
 * Wed Dec 02 2026 Fedora Remix DDE contributors - 45.20261202.1-1
 - Align partition table rows and display the device path for unnamed disks.
+- Report configuration progress while generating the kernel images.
 
 * Wed Dec 02 2026 Fedora Remix DDE contributors - 45.20261202-1
 - Include Firefox, Noto Sans CJK, Noto Color Emoji, and Noto Sans Mono in the payload.
