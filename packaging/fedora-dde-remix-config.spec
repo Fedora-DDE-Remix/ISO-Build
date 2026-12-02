@@ -1,5 +1,5 @@
 Name:           fedora-dde-remix-config
-Version:        45.20261202
+Version:        45.20261202.1
 Release:        1%{?dist}
 Summary:        Configuration for the Fedora Remix DDE Live ISO
 License:        GPL-3.0-or-later AND LicenseRef-Fedora-Logos
@@ -124,6 +124,9 @@ install -Dm644 config/fedora-remix-logos-COPYING \
 %{_datadir}/plymouth/themes/spinner/watermark.png
 
 %changelog
+* Wed Dec 02 2026 Fedora Remix DDE contributors - 45.20261202.1-1
+- Align partition table rows and display the device path for unnamed disks.
+
 * Wed Dec 02 2026 Fedora Remix DDE contributors - 45.20261202-1
 - Include Firefox, Noto Sans CJK, Noto Color Emoji, and Noto Sans Mono in the payload.
 - Update the installer layout and report copy and configuration progress.
