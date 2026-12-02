@@ -213,7 +213,8 @@ required = {'dde-desktop-comps', 'ddm', 'dde-session', 'dde-shell', 'treeland',
             'ddm-selinux', 'dde-daemon-selinux', 'dde-api-selinux', 'deepin-system-monitor-selinux',
             'selinux-policy-targeted', 'policycoreutils', 'libselinux-utils',
             'cryptsetup', 'systemd-udev', 'deepin-desktop-schemas', 'desktop-backgrounds-basic',
-            'generic-logos', 'fedora-remix-logos', 'plymouth-theme-spinner', 'plymouth-plugin-two-step'}
+            'generic-logos', 'fedora-remix-logos', 'plymouth-theme-spinner', 'plymouth-plugin-two-step',
+            'google-noto-sans-cjk-vf-fonts', 'google-noto-color-emoji-fonts', 'firefox'}
 assert required <= names, f'Required RPMs missing: {sorted(required - names)}'
 base_requires = subprocess.check_output(
     ['rpm', '--root', str(root), '--dbpath', '/usr/lib/sysimage/rpm', '-q', '--requires', 'deepin-desktop-base'],

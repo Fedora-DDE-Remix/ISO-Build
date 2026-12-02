@@ -8,7 +8,7 @@
 `Fedora-DDE-Remix/fedora-dde-installer`，在当前 Live 会话内完成安装、用户、
 密码、时区和键盘配置，由用户决定何时重启。
 
-**当前配方为 45.20261201.6，包含安装器启动全屏/退出修复、加密 swap 支持、Fedora 风格存储校验和多系统 ESP 保留。**
+**当前配方为 45.20261202，预装 Firefox、Noto Sans CJK 和 Noto Color Emoji，并更新分区布局、安装进度和账户配置进度。**
 最近一次已验证的镜像为 45.20261201.1，使用 Fedora BGRT/Spinner 开机动画。
 [下载 45.20261201.1 ISO](https://github.com/Fedora-DDE-Remix/ISO-Build/actions/runs/46549434587/artifacts/15441543552) ·
 [查看验证记录](VALIDATION-45.20261201.1.md)。

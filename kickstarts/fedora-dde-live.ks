@@ -55,6 +55,9 @@ python3
 xdg-user-dirs
 glibc-langpack-en
 glibc-langpack-zh
+google-noto-sans-cjk-vf-fonts
+google-noto-color-emoji-fonts
+firefox
 xorg-x11-server-Xwayland
 -systemd-homed
 -initial-setup
