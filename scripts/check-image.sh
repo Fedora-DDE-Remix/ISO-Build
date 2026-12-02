@@ -106,6 +106,7 @@ unsquashfs -xattrs -no-progress -d "$temporary/root" "$temporary/payload.img" \
     usr/share/backgrounds/images/earth_from_space.jpg \
     usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Black-Blue.png \
     usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Transparent-Blue.png \
+    'usr/share/fonts/google-noto-vf/NotoSansMono*.ttf' \
     "$watermark" \
     usr/share/deepin/distribution.info \
     usr/share/dsg/configs/overrides/org.deepin.dde.treeland \
@@ -213,7 +214,9 @@ required = {'dde-desktop-comps', 'ddm', 'dde-session', 'dde-shell', 'treeland',
             'ddm-selinux', 'dde-daemon-selinux', 'dde-api-selinux', 'deepin-system-monitor-selinux',
             'selinux-policy-targeted', 'policycoreutils', 'libselinux-utils',
             'cryptsetup', 'systemd-udev', 'deepin-desktop-schemas', 'desktop-backgrounds-basic',
-            'generic-logos', 'fedora-remix-logos', 'plymouth-theme-spinner', 'plymouth-plugin-two-step'}
+            'generic-logos', 'fedora-remix-logos', 'plymouth-theme-spinner', 'plymouth-plugin-two-step',
+            'google-noto-sans-cjk-vf-fonts', 'google-noto-color-emoji-fonts',
+            'google-noto-sans-mono-vf-fonts', 'firefox'}
 assert required <= names, f'Required RPMs missing: {sorted(required - names)}'
 base_requires = subprocess.check_output(
     ['rpm', '--root', str(root), '--dbpath', '/usr/lib/sysimage/rpm', '-q', '--requires', 'deepin-desktop-base'],

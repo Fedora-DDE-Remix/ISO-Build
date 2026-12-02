@@ -52,7 +52,7 @@ jobs:
       - name: Check out the pinned installer
         uses: actions/checkout@v4
         with:
-          repository: Fedora-DDE-Remix/fedora-dde-installer
+          repository: Fedora-Remix-DDE/fedora-dde-installer
           ref: ${{ steps.recipe.outputs.installer_ref }}
           path: .build/installer
           persist-credentials: false
@@ -83,7 +83,7 @@ jobs:
             echo 'No verified artifact is pinned for this installer revision; building from source.'
             exit 0
           fi
-          if ! artifact_source_ref=$(gh api repos/Fedora-DDE-Remix/fedora-dde-installer/actions/runs/46001067422 --jq .head_sha); then
+          if ! artifact_source_ref=$(gh api repos/Fedora-Remix-DDE/fedora-dde-installer/actions/runs/46001067422 --jq .head_sha); then
             echo 'Installer CI metadata is unavailable; building from source.'
             exit 0
           fi
@@ -91,7 +91,7 @@ jobs:
             echo 'Installer CI revision differs; building from source.'
             exit 0
           fi
-          if ! gh api repos/Fedora-DDE-Remix/fedora-dde-installer/actions/artifacts/15198317588/zip > .build/installer-input.zip; then
+          if ! gh api repos/Fedora-Remix-DDE/fedora-dde-installer/actions/artifacts/15198317588/zip > .build/installer-input.zip; then
             echo 'Installer artifact is unavailable or expired; building from source.'
             exit 0
           fi
