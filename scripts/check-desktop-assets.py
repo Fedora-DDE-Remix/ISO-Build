@@ -21,6 +21,8 @@ WALLPAPER = "/usr/share/backgrounds/images/earth_from_space.jpg"
 URI = "file://" + WALLPAPER
 LOGO = "/usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Black-Blue.png"
 TRANSPARENT_LOGO = "/usr/share/pixmaps/fedora-remix-logos/Fedora-Remix-Transparent-Blue.png"
+MONO_FONT = "/usr/share/fonts/google-noto-vf/NotoSansMono[wght].ttf"
+MONO_PACKAGE = "google-noto-sans-mono-vf-fonts"
 TREELAND = "/usr/share/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.user/90-fedora-dde-remix-background.json"
 APPEARANCE = "/usr/share/dsg/configs/overrides/org.deepin.dde.appearance/org.deepin.dde.appearance/90-fedora-dde-remix-background.json"
 GSETTINGS = "/usr/share/glib-2.0/schemas/99-fedora-dde-remix-background.gschema.override"
@@ -95,6 +97,7 @@ def check(root):
     wallpaper = owned(root, WALLPAPER, "desktop-backgrounds-basic")
     logo = owned(root, LOGO, "fedora-remix-logos")
     transparent = owned(root, TRANSPARENT_LOGO, "fedora-remix-logos")
+    owned(root, MONO_FONT, MONO_PACKAGE)
     with wallpaper.open("rb") as stream:
         require(stream.read(3) == b"\xff\xd8\xff", "Default wallpaper is not a JPEG")
     for path in (logo, transparent):
@@ -141,6 +144,7 @@ def check(root):
             "wallpaper_sha256": digest, "wallpaper_bytes": wallpaper.stat().st_size,
             "logo": LOGO, "transparent_logo": TRANSPARENT_LOGO,
             "logo_rpm_owner": "fedora-remix-logos", "configuration_rpm_owner": CONFIG_PACKAGE,
+            "noto_sans_mono": MONO_FONT, "noto_sans_mono_rpm_owner": MONO_PACKAGE,
             "system_artwork": "generic-logos", "primary_fedora_logo_package_absent": True,
             "distribution_name": "Fedora Remix DDE",
             "compiled_gsettings_defaults_verified": True,

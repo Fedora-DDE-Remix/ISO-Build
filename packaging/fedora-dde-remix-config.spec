@@ -125,7 +125,7 @@ install -Dm644 config/fedora-remix-logos-COPYING \
 
 %changelog
 * Wed Dec 02 2026 Fedora Remix DDE contributors - 45.20261202-1
-- Include Firefox, Noto Sans CJK, and Noto Color Emoji in the Live payload.
+- Include Firefox, Noto Sans CJK, Noto Color Emoji, and Noto Sans Mono in the payload.
 - Update the installer layout and report copy and configuration progress.
 
 * Tue Dec 01 2026 Fedora Remix DDE contributors - 45.20261201.6-1

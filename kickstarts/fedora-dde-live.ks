@@ -57,6 +57,7 @@ glibc-langpack-en
 glibc-langpack-zh
 google-noto-sans-cjk-vf-fonts
 google-noto-color-emoji-fonts
+google-noto-sans-mono-vf-fonts
 firefox
 xorg-x11-server-Xwayland
 -systemd-homed
